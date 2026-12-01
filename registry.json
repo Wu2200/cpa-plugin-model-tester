@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "model-tester",
+      "name": "Model Tester",
+      "description": "Test any model on a selected credential directly from the CLIProxyAPI Management Center.",
+      "author": "Wu2200",
+      "version": "0.1.0",
+      "repository": "https://github.com/Wu2200/cpa-plugin-model-tester",
+      "homepage": "https://github.com/Wu2200/cpa-plugin-model-tester",
+      "license": "MIT",
+      "tags": [
+        "Management",
+        "Test"
+      ],
+      "locales": {
+        "zh-CN": {
+          "name": "模型测试",
+          "description": "在管理面板中直接选择指定凭证和模型发起测试，验证模型可用性与响应延迟。"
+        }
+      }
+    }
+  ]
+}

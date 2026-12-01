@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Model Tester</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f5;
+      --border: #e2e5ea;
+      --text: #16181d;
+      --muted: #646a73;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+      --ok-bg: #e7f7ee;
+      --ok-text: #137333;
+      --err-bg: #fdecec;
+      --err-text: #b42318;
+      --warn-bg: #fef6e7;
+      --warn-text: #9a6700;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html[data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242d;
+      --border: #2a303c;
+      --text: #f0f2f5;
+      --muted: #9aa2b1;
+      --accent: #f0f2f5;
+      --accent-text: #111318;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-text: #6ee7a0;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-text: #fca5a5;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .btn.primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.err { background: var(--err-bg); color: var(--err-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .mono {
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--surface-2);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      max-height: 360px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1 class="title">模型测试</h1>
+      <div class="actions">
+        <button id="refresh-btn" class="btn" type="button">刷新凭证</button>
+        <button id="theme-btn" class="btn" type="button">切换主题</button>
+        <button id="key-btn" class="btn" type="button">管理密钥</button>
+      </div>
+    </div>
+
+    <div id="auth-card" class="card hidden">
+      <div class="field">
+        <label for="mgmt-key-input">管理密钥</label>
+        <div class="row">
+          <input id="mgmt-key-input" type="password" placeholder="输入管理密钥" autocomplete="current-password" style="flex:1;min-width:180px;">
+          <button id="auth-save-btn" class="btn primary" type="button">连接</button>
+        </div>
+      </div>
+      <div id="auth-error" class="muted" style="color:var(--err-text);"></div>
+    </div>
+
+    <div id="main-panel" class="card hidden">
+      <div class="grid">
+        <div class="field">
+          <label for="cred-filter">筛选凭证</label>
+          <input id="cred-filter" type="text" placeholder="搜索凭证名称、邮箱、提供商或 ID">
+        </div>
+        <div class="field">
+          <label for="provider-filter">提供商</label>
+          <select id="provider-filter">
+            <option value="">全部</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="row" style="justify-content:space-between;">
+          <label for="cred-select">凭证</label>
+          <label class="switch-label" style="font-size:12px;color:var(--muted);">
+            <input id="hide-disabled" type="checkbox" checked>
+            <span>隐藏已停用凭证</span>
+          </label>
+        </div>
+        <select id="cred-select"></select>
+        <div id="cred-meta" class="meta-strip"></div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="model-filter">筛选模型</label>
+          <input id="model-filter" type="text" placeholder="搜索模型名称">
+        </div>
+        <div class="field">
+          <label for="model-select">模型</label>
+          <select id="model-select"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="custom-model">自定义模型</label>
+        <input id="custom-model" type="text" placeholder="留空使用上方所选模型">
+      </div>
+
+      <div class="field">
+        <label for="prompt-input">测试提示词</label>
+        <textarea id="prompt-input">Reply with OK.</textarea>
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <label class="switch-label">
+            <input id="stream-toggle" type="checkbox">
+            <span>流式请求</span>
+          </label>
+          <div class="row" style="gap:6px;">
+            <label for="max-tokens" style="margin:0;">Max Tokens</label>
+            <input id="max-tokens" type="number" min="0" placeholder="不限制" style="width:100px;padding:6px 10px;">
+          </div>
+        </div>
+        <div class="row">
+          <button id="batch-btn" class="btn" type="button">批量测试当前凭证模型</button>
+          <button id="stop-batch-btn" class="btn hidden" type="button">停止</button>
+          <button id="test-btn" class="btn primary" type="button">发起测试</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-card" class="card hidden">
+      <div class="history-head">
+        <div class="row">
+          <span id="res-badge" class="badge"></span>
+          <span id="res-title" class="mono"></span>
+        </div>
+        <div id="res-metrics" class="meta-strip"></div>
+      </div>
+      <div id="res-error" class="hidden">
+        <label>错误信息</label>
+        <pre id="res-error-body" style="color:var(--err-text);"></pre>
+      </div>
+      <div id="res-reasoning-wrap" class="hidden">
+        <label>推理内容</label>
+        <pre id="res-reasoning-body"></pre>
+      </div>
+      <div id="res-reply-wrap" class="hidden">
+        <label>模型返回</label>
+        <pre id="res-reply-body"></pre>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <label>原始响应</label>
+          <button id="toggle-raw-btn" class="btn" type="button" style="padding:4px 10px;font-size:12px;">展开</button>
+        </div>
+        <pre id="res-raw-body" class="hidden"></pre>
+      </div>
+    </div>
+
+    <div id="history-card" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <label>测试记录</label>
+        <button id="clear-history-btn" class="btn" type="button" style="padding:4px 10px;font-size:12px;">清空</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const BASE = "/v0/management/plugins/model-tester";
+      const SESSION_KEY_STORAGE = "cpa-model-tester.mgmt-key";
+      const THEME_STORAGE = "cpa-model-tester.theme";
+
+      const $ = (id) => document.getElementById(id);
+
+      let mgmtKey = "";
+      let credentials = [];
+      let history = [];
+      let batchAbort = false;
+
+      function panelStoredValue(name) {
+        try {
+          const raw = localStorage.getItem(name);
+          if (!raw) return null;
+          const prefix = /^enc::v([12])::/.exec(raw);
+          if (!prefix) return JSON.parse(raw);
+          const scopes = prefix[1] === "2" ? [location.host, "v2|" + location.host] : [location.host + "|" + navigator.userAgent];
+          const bytes = Uint8Array.from(atob(raw.slice(prefix[0].length)), (ch) => ch.charCodeAt(0));
+          for (const scope of scopes) {
+            const secret = new TextEncoder().encode("cli-proxy-api-webui::secure-storage|" + scope);
+            const decoded = bytes.map((b, idx) => b ^ secret[idx % secret.length]);
+            try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded)); } catch (_) {}
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function readPanelKey() {
+        const fromStore = panelStoredValue("cli-proxy-auth")?.state?.managementKey;
+        if (typeof fromStore === "string" && fromStore.trim()) return fromStore.trim();
+        const direct = panelStoredValue("managementKey");
+        if (typeof direct === "string" && direct.trim()) return direct.trim();
+        try {
+          const saved = sessionStorage.getItem(SESSION_KEY_STORAGE);
+          if (saved && saved.trim()) return saved.trim();
+        } catch (_) {}
+        return "";
+      }
+
+      function detectTheme() {
+        try {
+          if (window.parent !== window && window.parent.document) {
+            const parentTheme = window.parent.document.documentElement.getAttribute("data-theme");
+            if (parentTheme === "dark" || parentTheme === "white") return parentTheme;
+          }
+        } catch (_) {}
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE);
+          if (saved === "dark" || saved === "white") return saved;
+        } catch (_) {}
+        const stored = panelStoredValue("cli-proxy-theme")?.state?.theme;
+        if (stored === "dark" || stored === "white") return stored;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "white";
+      }
+
+      function applyTheme(theme) {
+        const root = document.documentElement;
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          root.style.colorScheme = "dark";
+        } else {
+          root.setAttribute("data-theme", "white");
+          root.style.colorScheme = "light";
+        }
+      }
+
+      applyTheme(detectTheme());
+      try {
+        if (window.parent !== window && window.parent.document) {
+          new MutationObserver(() => applyTheme(detectTheme())).observe(window.parent.document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"]
+          });
+        }
+      } catch (_) {}
+
+      $("theme-btn").onclick = () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "white" : "dark";
+        try { localStorage.setItem(THEME_STORAGE, next); } catch (_) {}
+        applyTheme(next);
+      };
+
+      $("key-btn").onclick = () => {
+        $("auth-card").classList.toggle("hidden");
+      };
+
+      async function apiFetch(method, suffix, body) {
+        const headers = { Authorization: "Bearer " + mgmtKey };
+        const init = { method, cache: "no-store", headers };
+        if (body !== undefined) {
+          headers["Content-Type"] = "application/json";
+          init.body = JSON.stringify(body);
+        }
+        const resp = await fetch(location.origin + BASE + suffix, init);
+        const text = await resp.text();
+        let data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (_) {}
+        }
+        if (!resp.ok) {
+          const msg = data?.error?.message || data?.error || ("HTTP " + resp.status);
+          const err = new Error(msg);
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function showAuthPrompt(message) {
+        $("auth-card").classList.remove("hidden");
+        $("auth-error").textContent = message || "";
+      }
+
+      async function loadCredentials() {
+        $("refresh-btn").disabled = true;
+        try {
+          const data = await apiFetch("GET", "/credentials");
+          credentials = Array.isArray(data?.credentials) ? data.credentials : [];
+          $("auth-card").classList.add("hidden");
+          $("auth-error").textContent = "";
+          $("main-panel").classList.remove("hidden");
+          renderProviderFilter();
+          renderCredentialSelect();
+        } catch (err) {
+          if (err.status === 401 || err.status === 403) {
+            $("main-panel").classList.add("hidden");
+            showAuthPrompt("鉴权失败，请检查管理密钥");
+          } else {
+            showAuthPrompt("加载凭证失败: " + (err.message || err));
+          }
+        } finally {
+          $("refresh-btn").disabled = false;
+        }
+      }
+
+      function renderProviderFilter() {
+        const prev = $("provider-filter").value;
+        const providers = Array.from(new Set(credentials.map((c) => c.provider).filter(Boolean))).sort();
+        const select = $("provider-filter");
+        select.replaceChildren(new Option("全部", ""));
+        for (const p of providers) {
+          select.appendChild(new Option(p, p));
+        }
+        if (providers.includes(prev)) select.value = prev;
+      }
+
+      function filteredCredentials() {
+        const keyword = $("cred-filter").value.trim().toLowerCase();
+        const provider = $("provider-filter").value;
+        const hideDisabled = $("hide-disabled").checked;
+        return credentials.filter((c) => {
+          if (hideDisabled && c.disabled) return false;
+          if (provider && c.provider !== provider) return false;
+          if (!keyword) return true;
+          const hay = [c.display_name, c.provider, c.email, c.account, c.note, c.name, c.id].join(" ").toLowerCase();
+          return hay.includes(keyword);
+        });
+      }
+
+      function renderCredentialSelect() {
+        const list = filteredCredentials();
+        const select = $("cred-select");
+        const prev = select.value;
+        select.replaceChildren();
+        if (list.length === 0) {
+          select.appendChild(new Option("无匹配凭证", ""));
+          renderCredentialMeta(null);
+          renderModelSelect(null);
+          return;
+        }
+        for (const c of list) {
+          const statusParts = [];
+          if (c.disabled) statusParts.push("已停用");
+          else if (c.unavailable) statusParts.push("冷却中");
+          const suffix = statusParts.length ? " - " + statusParts.join("/") : "";
+          const label = "[" + (c.provider || "unknown") + "] " + c.display_name + " (" + c.models.length + ")" + suffix;
+          select.appendChild(new Option(label, c.id));
+        }
+        if (list.some((c) => c.id === prev)) select.value = prev;
+        onCredentialChange();
+      }
+
+      function selectedCredential() {
+        const id = $("cred-select").value;
+        return credentials.find((c) => c.id === id) || null;
+      }
+
+      function onCredentialChange() {
+        const cred = selectedCredential();
+        renderCredentialMeta(cred);
+        renderModelSelect(cred);
+      }
+
+      function renderCredentialMeta(cred) {
+        const wrap = $("cred-meta");
+        wrap.replaceChildren();
+        if (!cred) return;
+        const tags = [];
+        if (cred.disabled) {
+          const s = document.createElement("span");
+          s.className = "badge err";
+          s.textContent = "已停用";
+          tags.push(s);
+        } else if (cred.unavailable) {
+          const s = document.createElement("span");
+          s.className = "badge warn";
+          s.textContent = "不可用";
+          tags.push(s);
+        } else {
+          const s = document.createElement("span");
+          s.className = "badge ok";
+          s.textContent = "可用";
+          tags.push(s);
+        }
+        const info = document.createElement("span");
+        info.className = "mono";
+        info.textContent = "ID: " + cred.id + " | 模型数: " + cred.models.length;
+        tags.push(info);
+        wrap.replaceChildren(...tags);
+      }
+
+      function renderModelSelect(cred) {
+        const select = $("model-select");
+        const prev = select.value;
+        select.replaceChildren();
+        if (!cred || cred.models.length === 0) {
+          select.appendChild(new Option("该凭证暂无已注册模型", ""));
+          return;
+        }
+        const kw = $("model-filter").value.trim().toLowerCase();
+        const models = cred.models.filter((m) => !kw || m.toLowerCase().includes(kw));
+        if (models.length === 0) {
+          select.appendChild(new Option("无匹配模型", ""));
+          return;
+        }
+        for (const m of models) {
+          select.appendChild(new Option(m, m));
+        }
+        if (models.includes(prev)) select.value = prev;
+      }
+
+      function activeModel() {
+        const custom = $("custom-model").value.trim();
+        if (custom) return custom;
+        return $("model-select").value.trim();
+      }
+
+      function renderResult(res, credName) {
+        $("result-card").classList.remove("hidden");
+        const badge = $("res-badge");
+        badge.className = "badge " + (res.ok ? "ok" : "err");
+        badge.textContent = res.ok ? "通过" : "失败";
+
+        $("res-title").textContent = (credName ? credName + " / " : "") + res.model;
+
+        const metrics = [];
+        metrics.push("HTTP " + res.status_code);
+        metrics.push("耗时 " + res.latency_ms + " ms");
+        if (typeof res.ttft_ms === "number") metrics.push("TTFT " + res.ttft_ms + " ms");
+        if (res.usage && typeof res.usage === "object") {
+          const p = res.usage.prompt_tokens ?? res.usage.input_tokens;
+          const c = res.usage.completion_tokens ?? res.usage.output_tokens;
+          const t = res.usage.total_tokens;
+          if (t !== undefined) metrics.push("Tokens " + t + (p !== undefined && c !== undefined ? " (" + p + "/" + c + ")" : ""));
+        }
+        $("res-metrics").textContent = metrics.join(" · ");
+
+        if (res.error) {
+          $("res-error").classList.remove("hidden");
+          $("res-error-body").textContent = (res.error_code ? "[" + res.error_code + "] " : "") + res.error;
+        } else {
+          $("res-error").classList.add("hidden");
+        }
+
+        if (res.reasoning) {
+          $("res-reasoning-wrap").classList.remove("hidden");
+          $("res-reasoning-body").textContent = res.reasoning;
+        } else {
+          $("res-reasoning-wrap").classList.add("hidden");
+        }
+
+        if (res.reply) {
+          $("res-reply-wrap").classList.remove("hidden");
+          $("res-reply-body").textContent = res.reply;
+        } else {
+          $("res-reply-wrap").classList.add("hidden");
+        }
+
+        $("res-raw-body").textContent = res.raw_response || "";
+      }
+
+      function pushHistory(res, credName) {
+        history.unshift({ res, credName, time: new Date().toLocaleTimeString() });
+        if (history.length > 30) history.length = 30;
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const card = $("history-card");
+        const list = $("history-list");
+        if (history.length === 0) {
+          card.classList.add("hidden");
+          return;
+        }
+        card.classList.remove("hidden");
+        list.replaceChildren();
+        for (const item of history) {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          row.onclick = () => renderResult(item.res, item.credName);
+
+          const head = document.createElement("div");
+          head.className = "history-head";
+
+          const left = document.createElement("div");
+          left.className = "row";
+          const badge = document.createElement("span");
+          badge.className = "badge " + (item.res.ok ? "ok" : "err");
+          badge.textContent = item.res.ok ? "通过" : "失败";
+          const name = document.createElement("span");
+          name.className = "mono";
+          name.textContent = item.credName + " / " + item.res.model;
+          left.append(badge, name);
+
+          const right = document.createElement("span");
+          right.className = "muted mono";
+          right.textContent = item.res.latency_ms + " ms · " + item.time;
+          head.append(left, right);
+
+          const preview = document.createElement("div");
+          preview.className = "muted";
+          const text = item.res.ok ? (item.res.reply || "(空返回)") : (item.res.error || "失败");
+          preview.textContent = text.slice(0, 120);
+
+          row.append(head, preview);
+          list.appendChild(row);
+        }
+      }
+
+      async function runSingleTest(cred, model) {
+        const prompt = $("prompt-input").value;
+        const stream = $("stream-toggle").checked;
+        const maxTokens = parseInt($("max-tokens").value, 10) || 0;
+        const res = await apiFetch("POST", "/test", {
+          auth_id: cred.id,
+          model,
+          prompt,
+          stream,
+          max_tokens: maxTokens
+        });
+        renderResult(res, cred.display_name);
+        pushHistory(res, cred.display_name);
+        return res;
+      }
+
+      $("test-btn").onclick = async () => {
+        const cred = selectedCredential();
+        const model = activeModel();
+        if (!cred) {
+          showAuthPrompt("请先选择凭证");
+          return;
+        }
+        if (!model) {
+          alert("请选择或输入模型名称");
+          return;
+        }
+        $("test-btn").disabled = true;
+        $("batch-btn").disabled = true;
+        $("test-btn").textContent = "测试中...";
+        try {
+          await runSingleTest(cred, model);
+        } catch (err) {
+          renderResult({
+            ok: false,
+            status_code: err.status || 0,
+            latency_ms: 0,
+            model,
+            error: err.message || String(err)
+          }, cred.display_name);
+        } finally {
+          $("test-btn").disabled = false;
+          $("batch-btn").disabled = false;
+          $("test-btn").textContent = "发起测试";
+        }
+      };
+
+      $("batch-btn").onclick = async () => {
+        const cred = selectedCredential();
+        if (!cred || cred.models.length === 0) {
+          alert("当前凭证没有可测试的模型");
+          return;
+        }
+        const kw = $("model-filter").value.trim().toLowerCase();
+        const models = cred.models.filter((m) => !kw || m.toLowerCase().includes(kw));
+        if (models.length === 0) return;
+
+        batchAbort = false;
+        $("test-btn").disabled = true;
+        $("batch-btn").disabled = true;
+        $("stop-batch-btn").classList.remove("hidden");
+        try {
+          for (let i = 0; i < models.length; i++) {
+            if (batchAbort) break;
+            $("batch-btn").textContent = "测试中 (" + (i + 1) + "/" + models.length + ")";
+            try {
+              await runSingleTest(cred, models[i]);
+            } catch (err) {
+              const failRes = {
+                ok: false,
+                status_code: err.status || 0,
+                latency_ms: 0,
+                model: models[i],
+                error: err.message || String(err)
+              };
+              renderResult(failRes, cred.display_name);
+              pushHistory(failRes, cred.display_name);
+            }
+          }
+        } finally {
+          $("test-btn").disabled = false;
+          $("batch-btn").disabled = false;
+          $("batch-btn").textContent = "批量测试当前凭证模型";
+          $("stop-batch-btn").classList.add("hidden");
+        }
+      };
+
+      $("stop-batch-btn").onclick = () => {
+        batchAbort = true;
+      };
+
+      $("toggle-raw-btn").onclick = () => {
+        const el = $("res-raw-body");
+        const hidden = el.classList.toggle("hidden");
+        $("toggle-raw-btn").textContent = hidden ? "展开" : "收起";
+      };
+
+      $("clear-history-btn").onclick = () => {
+        history = [];
+        renderHistory();
+      };
+
+      $("auth-save-btn").onclick = async () => {
+        const k = $("mgmt-key-input").value.trim();
+        if (!k) {
+          $("auth-error").textContent = "请输入管理密钥";
+          return;
+        }
+        mgmtKey = k;
+        try { sessionStorage.setItem(SESSION_KEY_STORAGE, k); } catch (_) {}
+        await loadCredentials();
+      };
+
+      $("refresh-btn").onclick = loadCredentials;
+      $("cred-filter").oninput = renderCredentialSelect;
+      $("provider-filter").onchange = renderCredentialSelect;
+      $("hide-disabled").onchange = renderCredentialSelect;
+      $("cred-select").onchange = onCredentialChange;
+      $("model-filter").oninput = () => renderModelSelect(selectedCredential());
+
+      mgmtKey = readPanelKey();
+      if (mgmtKey) {
+        loadCredentials();
+      } else {
+        showAuthPrompt("请输入管理密钥以连接 CLIProxyAPI");
+      }
+    })();
+  </script>
+</body>
+</html>

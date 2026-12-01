@@ -1,0 +1,228 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to build and publish
+        required: true
+        default: v0.1.0
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLUGIN_ID: model-tester
+  RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+  RELEASE_REF: ${{ github.sha }}
+
+jobs:
+  test:
+    name: Test and vet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting
+        run: |
+          gofmt -l . | tee /tmp/gofmt-files
+          test ! -s /tmp/gofmt-files
+
+      - name: Run tests
+        run: go test -race ./...
+
+      - name: Run vet
+        run: go vet ./...
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: test
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-amd64
+            runner: ubuntu-24.04
+            os: linux
+            arch: amd64
+            extension: so
+            image: quay.io/pypa/manylinux2014_x86_64
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+            os: linux
+            arch: arm64
+            extension: so
+            image: quay.io/pypa/manylinux2014_aarch64
+          - target: darwin-amd64
+            runner: macos-15-intel
+            os: darwin
+            arch: amd64
+            extension: dylib
+          - target: darwin-arm64
+            runner: macos-15
+            os: darwin
+            arch: arm64
+            extension: dylib
+          - target: windows-amd64
+            runner: windows-2025
+            os: windows
+            arch: amd64
+            extension: dll
+            cc: gcc
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build macOS plugin
+        if: matrix.os == 'darwin'
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=1 GOOS=darwin GOARCH="$TARGET_ARCH" \
+            go build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" \
+            -tags cshared -buildmode=c-shared \
+            -o "dist/${PLUGIN_ID}.dylib" ./cmd/model-tester
+          rm -f "dist/${PLUGIN_ID}.h"
+
+      - name: Build Linux plugin with manylinux2014
+        if: matrix.os == 'linux'
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+          TARGET_IMAGE: ${{ matrix.image }}
+        run: |
+          mkdir -p dist
+          go_root="$(go env GOROOT)"
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -v "$go_root:/opt/go:ro" \
+            -e HOME=/tmp -e GOROOT=/opt/go -e TARGET_ARCH \
+            -e GOCACHE=/tmp/gocache \
+            "$TARGET_IMAGE" \
+            bash -euo pipefail -c '
+              export PATH="$GOROOT/bin:$PATH"
+              CGO_ENABLED=1 GOOS=linux GOARCH="$TARGET_ARCH" \
+                go build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" \
+                -tags cshared -buildmode=c-shared \
+                -o dist/model-tester.so ./cmd/model-tester
+            '
+          rm -f "dist/${PLUGIN_ID}.h"
+
+      - name: Build Windows plugin
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+          TARGET_CC: ${{ matrix.cc }}
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $env:CGO_ENABLED = "1"
+          $env:GOOS = "windows"
+          $env:GOARCH = $env:TARGET_ARCH
+          $env:CC = $env:TARGET_CC
+          go build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" `
+            -tags cshared -buildmode=c-shared `
+            -o "dist/$($env:PLUGIN_ID).dll" ./cmd/model-tester
+          if ($LASTEXITCODE -ne 0) {
+            throw "Windows plugin build failed"
+          }
+          Remove-Item "dist/$($env:PLUGIN_ID).h" -Force -ErrorAction SilentlyContinue
+
+      - name: Package Unix plugin
+        if: matrix.os != 'windows'
+        env:
+          TARGET_OS: ${{ matrix.os }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          EXTENSION: ${{ matrix.extension }}
+        run: |
+          binary="dist/${PLUGIN_ID}.${EXTENSION}"
+          test -s "$binary"
+          version="${RELEASE_TAG#v}"
+          archive="${PLUGIN_ID}_${version}_${TARGET_OS}_${TARGET_ARCH}.zip"
+          zip -j "$archive" "$binary"
+          test "$(unzip -Z1 "$archive")" = "${PLUGIN_ID}.${EXTENSION}"
+
+      - name: Package Windows plugin
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          TARGET_OS: ${{ matrix.os }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          EXTENSION: ${{ matrix.extension }}
+        run: |
+          $binary = "dist/$($env:PLUGIN_ID).$($env:EXTENSION)"
+          if (-not (Test-Path $binary) -or (Get-Item $binary).Length -eq 0) {
+            throw "Missing or empty plugin binary: $binary"
+          }
+          $version = $env:RELEASE_TAG -replace '^v', ''
+          $archive = "$($env:PLUGIN_ID)_$($version)_$($env:TARGET_OS)_$($env:TARGET_ARCH).zip"
+          Compress-Archive -Path $binary -DestinationPath $archive -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.target }}
+          path: "${{ env.PLUGIN_ID }}_*_${{ matrix.os }}_${{ matrix.arch }}.zip"
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish release
+    needs:
+      - test
+      - build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download release packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: release-assets
+        run: |
+          sha256sum *.zip | sort > checksums.txt
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" release-assets/*.zip release-assets/checksums.txt --clobber --repo "${GITHUB_REPOSITORY}"
+          else
+            gh release create "${RELEASE_TAG}" release-assets/*.zip release-assets/checksums.txt \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${RELEASE_REF}" \
+              --title "${RELEASE_TAG}" \
+              --generate-notes
+          fi
