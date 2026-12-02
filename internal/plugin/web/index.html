@@ -36,6 +36,7 @@
       --run-bg: rgba(37, 99, 235, 0.1);
       --run-text: #1d4ed8;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --dropdown-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
       --sheet-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
       --radius: 14px;
       --radius-sm: 10px;
@@ -81,6 +82,7 @@
       --run-bg: rgba(96, 165, 250, 0.16);
       --run-text: #93c5fd;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --dropdown-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
       --sheet-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -97,7 +99,7 @@
     .shell {
       max-width: 980px;
       margin: 0 auto;
-      padding: var(--host-top-inset) clamp(12px, 3vw, 28px) max(28px, env(safe-area-inset-bottom));
+      padding: var(--host-top-inset) clamp(12px, 3vw, 28px) max(48px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -186,11 +188,6 @@
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
-    .btn.danger {
-      color: var(--err-text);
-      border-color: var(--err-border);
-      background: var(--err-bg);
-    }
     .btn.ghost {
       border-color: transparent;
       background: transparent;
@@ -205,6 +202,12 @@
       padding: 0 10px;
       font-size: 12.5px;
       border-radius: 8px;
+    }
+    .btn.xs {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 11.5px;
+      border-radius: 6px;
     }
     .btn.icon-only {
       width: 34px;
@@ -341,17 +344,6 @@
       margin: 0;
       accent-color: var(--accent);
     }
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-    @media (max-width: 560px) {
-      .settings-grid {
-        grid-template-columns: 1fr;
-      }
-    }
     .field {
       display: flex;
       flex-direction: column;
@@ -374,12 +366,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+    }
+    .search-combo {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      scroll-margin-top: calc(var(--host-top-inset) + 10px);
     }
     .search-box {
       position: relative;
-      flex: 1;
-      min-width: 170px;
+      width: 100%;
       display: flex;
       align-items: center;
     }
@@ -415,11 +412,131 @@
       background: var(--surface-hover);
       color: var(--text);
     }
-    .toolbar-actions {
+    .combo-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--dropdown-shadow);
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px) scaleY(0.96);
+      transform-origin: top center;
+      pointer-events: none;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.16s ease,
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0.2s ease;
+    }
+    .combo-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .combo-panel-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .combo-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--inset);
+      font-size: 11.5px;
+      color: var(--muted);
+      border-radius: calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0 0;
+    }
+    .combo-panel-list {
+      max-height: min(300px, 46dvh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .combo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .combo-item:last-child {
+      border-bottom: 0;
+    }
+    .combo-item:hover {
+      background: var(--inset);
+    }
+    .combo-item.selected {
+      background: var(--surface);
+    }
+    .combo-item.custom-row {
+      background: var(--inset);
+    }
+    .combo-item-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .combo-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .combo-item-title.mono {
+      font-family: var(--mono);
+    }
+    .combo-item-sub {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .combo-item-sub.ok {
+      color: var(--ok-text);
+    }
+    .combo-item-sub.err {
+      color: var(--err-text);
+    }
+    .combo-empty {
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .match-mark {
+      background: var(--warn-bg);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .check-mark {
+      width: 15px;
+      height: 15px;
+      color: var(--ok);
+      flex-shrink: 0;
     }
     .summary-bar {
       display: flex;
@@ -489,7 +606,7 @@
       gap: 10px;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      transition: background 0.12s ease;
+      transition: background 0.16s ease;
     }
     .model-item:last-child {
       border-bottom: 0;
@@ -499,6 +616,9 @@
     }
     .model-item.clickable:hover {
       background: var(--inset);
+    }
+    .model-item.flash {
+      background: var(--surface);
     }
     .status-dot {
       width: 8px;
@@ -512,6 +632,9 @@
     }
     .status-dot.err {
       background: var(--err);
+    }
+    .status-dot.warn {
+      background: var(--warn);
     }
     .status-dot.run {
       background: var(--run);
@@ -807,10 +930,21 @@
     <div id="workspace" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="card">
         <div id="provider-tabs" class="provider-tabs hidden"></div>
-        <div id="cred-search-wrap" class="search-box hidden">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID">
-          <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+        <div id="cred-combo" class="search-combo">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID" autocomplete="off">
+            <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+          </div>
+          <div id="cred-dropdown" class="combo-panel" style="z-index:45;" role="listbox" aria-label="凭证列表">
+            <div class="combo-panel-inner">
+              <div class="combo-panel-head">
+                <span id="cred-dropdown-count"></span>
+                <button id="cred-dropdown-close" class="btn xs ghost" type="button">收起</button>
+              </div>
+              <div id="cred-dropdown-list" class="combo-panel-list"></div>
+            </div>
+          </div>
         </div>
         <div class="cred-row">
           <button id="prev-cred-btn" class="btn icon-only hidden" type="button" aria-label="上一个凭证">
@@ -834,15 +968,21 @@
 
       <div class="card">
         <div class="models-toolbar">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="model-search" type="text" placeholder="搜索模型或输入自定义模型名">
-            <button id="model-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
-          </div>
-          <div class="toolbar-actions">
-            <button id="batch-btn" class="btn primary" type="button">全部测试</button>
-            <button id="retry-failed-btn" class="btn hidden" type="button">重测失败</button>
-            <button id="stop-batch-btn" class="btn danger hidden" type="button">停止</button>
+          <div id="model-combo" class="search-combo">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="model-search" type="text" placeholder="搜索模型或输入自定义模型名" autocomplete="off">
+              <button id="model-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+            </div>
+            <div id="model-dropdown" class="combo-panel" style="z-index:40;" role="listbox" aria-label="模型列表">
+              <div class="combo-panel-inner">
+                <div class="combo-panel-head">
+                  <span id="model-dropdown-count"></span>
+                  <button id="model-dropdown-close" class="btn xs ghost" type="button">收起</button>
+                </div>
+                <div id="model-dropdown-list" class="combo-panel-list"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -929,8 +1069,8 @@
       let credentials = [];
       let selectedProvider = "";
       let selectedCredId = "";
-      let batchRunning = false;
-      let batchAbort = false;
+      let credDropdownOpen = false;
+      let modelDropdownOpen = false;
       const inFlight = new Set();
       const resultsByCred = new Map();
       let activeDetail = null;
@@ -940,7 +1080,7 @@
           document.documentElement.style.setProperty("--host-top-inset", "16px");
           return;
         }
-        let inset = window.innerWidth <= 768 ? 78 : 78;
+        let inset = 78;
         try {
           const pdoc = window.parent.document;
           if (pdoc) {
@@ -1086,6 +1226,68 @@
         return credId + "::" + model;
       }
 
+      function appendHighlightedText(parent, text, query) {
+        const raw = String(text || "");
+        const q = String(query || "").trim();
+        if (!q) {
+          parent.appendChild(document.createTextNode(raw));
+          return;
+        }
+        const lower = raw.toLowerCase();
+        const lowerQ = q.toLowerCase();
+        let pos = 0;
+        while (pos < raw.length) {
+          const idx = lower.indexOf(lowerQ, pos);
+          if (idx < 0) {
+            parent.appendChild(document.createTextNode(raw.slice(pos)));
+            break;
+          }
+          if (idx > pos) {
+            parent.appendChild(document.createTextNode(raw.slice(pos, idx)));
+          }
+          const mark = document.createElement("mark");
+          mark.className = "match-mark";
+          mark.textContent = raw.slice(idx, idx + q.length);
+          parent.appendChild(mark);
+          pos = idx + q.length;
+        }
+      }
+
+      function scrollComboIntoView(el) {
+        if (window.innerWidth > 640) return;
+        setTimeout(() => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.42) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }, 120);
+      }
+
+      function setCredDropdownOpen(open) {
+        if (open && modelDropdownOpen) {
+          setModelDropdownOpen(false);
+        }
+        credDropdownOpen = open;
+        $("cred-dropdown").classList.toggle("open", open);
+        if (open) {
+          renderCredentialDropdown();
+          scrollComboIntoView($("cred-combo"));
+        }
+      }
+
+      function setModelDropdownOpen(open) {
+        if (open && credDropdownOpen) {
+          setCredDropdownOpen(false);
+        }
+        modelDropdownOpen = open;
+        $("model-dropdown").classList.toggle("open", open);
+        if (open) {
+          renderModelDropdown();
+          scrollComboIntoView($("model-combo"));
+        }
+        updateCustomBanner();
+      }
+
       async function apiFetch(method, suffix, body) {
         const headers = { Authorization: "Bearer " + mgmtKey };
         const init = { method, cache: "no-store", headers };
@@ -1129,7 +1331,6 @@
           $("auth-card").classList.add("hidden");
           $("auth-error").classList.add("hidden");
           $("workspace").classList.remove("hidden");
-          $("cred-search-wrap").classList.toggle("hidden", credentials.length <= 8);
           renderAll();
         } catch (err) {
           if (err.status === 401 || err.status === 403) {
@@ -1149,10 +1350,13 @@
         return credentials.filter((c) => !hideDisabled || !c.disabled);
       }
 
-      function filteredCredentials() {
+      function providerCredentials() {
+        return visibleByDisabled().filter((c) => !selectedProvider || c.provider === selectedProvider);
+      }
+
+      function searchedCredentials() {
         const kw = $("cred-search").value.trim().toLowerCase();
-        return visibleByDisabled().filter((c) => {
-          if (selectedProvider && c.provider !== selectedProvider) return false;
+        return providerCredentials().filter((c) => {
           if (!kw) return true;
           const hay = [c.display_name, c.provider, c.email, c.account, c.note, c.name, c.id].join(" ").toLowerCase();
           return hay.includes(kw);
@@ -1168,6 +1372,7 @@
         $("head-stat").textContent = activeCount + " 个凭证";
         renderProviderTabs();
         renderCredentialSelect();
+        if (credDropdownOpen) renderCredentialDropdown();
         renderModelSection();
       }
 
@@ -1204,8 +1409,10 @@
           btn.append(t, n);
           btn.onclick = () => {
             selectedProvider = value;
+            setModelDropdownOpen(false);
             renderProviderTabs();
             renderCredentialSelect();
+            if (credDropdownOpen) renderCredentialDropdown();
             renderModelSection();
           };
           return btn;
@@ -1218,7 +1425,7 @@
       }
 
       function renderCredentialSelect() {
-        const list = filteredCredentials();
+        const list = providerCredentials();
         const select = $("cred-select");
         select.replaceChildren();
         const showStep = list.length > 1;
@@ -1243,12 +1450,89 @@
         renderCredentialMeta(currentCredential());
       }
 
+      function selectCredentialById(credId) {
+        selectedCredId = credId;
+        $("cred-search").value = "";
+        $("cred-search-clear").classList.add("hidden");
+        setCredDropdownOpen(false);
+        setModelDropdownOpen(false);
+        $("cred-search").blur();
+        renderCredentialSelect();
+        renderModelSection();
+      }
+
+      function renderCredentialDropdown() {
+        const kw = $("cred-search").value.trim();
+        const list = searchedCredentials();
+        $("cred-dropdown-count").textContent = (kw ? "匹配 " : "共 ") + list.length + " 个凭证";
+        const container = $("cred-dropdown-list");
+        container.replaceChildren();
+
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "combo-empty";
+          empty.textContent = "无匹配凭证";
+          container.appendChild(empty);
+          return;
+        }
+
+        for (const c of list) {
+          const item = document.createElement("div");
+          const isSelected = c.id === selectedCredId;
+          item.className = "combo-item" + (isSelected ? " selected" : "");
+          item.setAttribute("role", "option");
+          item.setAttribute("aria-selected", String(isSelected));
+          item.onclick = () => selectCredentialById(c.id);
+
+          const dot = document.createElement("span");
+          dot.className = "status-dot " + (c.disabled ? "err" : c.unavailable ? "warn" : "ok");
+
+          const main = document.createElement("div");
+          main.className = "combo-item-main";
+
+          const title = document.createElement("div");
+          title.className = "combo-item-title";
+          appendHighlightedText(title, c.display_name, kw);
+
+          const sub = document.createElement("div");
+          sub.className = "combo-item-sub";
+          const parts = [];
+          if (!selectedProvider) parts.push(c.provider || "unknown");
+          parts.push(c.models.length + " 模型");
+          if (c.disabled) parts.push("已停用");
+          else if (c.unavailable) parts.push("冷却中");
+          if (c.id && c.id !== c.display_name) parts.push(c.id);
+          appendHighlightedText(sub, parts.join(" · "), kw);
+
+          main.append(title, sub);
+          item.append(dot, main);
+
+          if (isSelected) {
+            const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            check.setAttribute("viewBox", "0 0 24 24");
+            check.setAttribute("fill", "none");
+            check.setAttribute("stroke", "currentColor");
+            check.setAttribute("stroke-width", "2.5");
+            check.setAttribute("stroke-linecap", "round");
+            check.setAttribute("stroke-linejoin", "round");
+            check.setAttribute("class", "check-mark");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M20 6 9 17l-5-5");
+            check.appendChild(path);
+            item.appendChild(check);
+          }
+
+          container.appendChild(item);
+        }
+      }
+
       function stepCredential(delta) {
-        const list = filteredCredentials();
+        const list = providerCredentials();
         if (list.length <= 1) return;
         const idx = list.findIndex((c) => c.id === selectedCredId);
         const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
         selectedCredId = list[nextIdx].id;
+        setModelDropdownOpen(false);
         $("cred-select").value = selectedCredId;
         renderCredentialMeta(currentCredential());
         renderModelSection();
@@ -1294,9 +1578,173 @@
             if (!base.includes(m)) extras.push(m);
           }
         }
-        const combined = [...extras, ...base];
+        const combined = [...extras.reverse(), ...base];
         if (!kw) return combined;
         return combined.filter((m) => m.toLowerCase().includes(kw));
+      }
+
+      function updateCustomBanner() {
+        const cred = currentCredential();
+        const kw = $("model-search").value.trim();
+        const models = visibleModels(cred);
+        const showCustom = !modelDropdownOpen && !!cred && kw !== "" && !models.some((m) => m.toLowerCase() === kw.toLowerCase());
+        $("custom-banner").classList.toggle("hidden", !showCustom);
+        if (showCustom) {
+          $("custom-banner-text").textContent = kw;
+          const busy = inFlight.has(flightKey(cred.id, kw));
+          $("custom-test-btn").disabled = busy;
+          $("custom-test-btn").textContent = busy ? "测试中" : "测试此模型";
+        }
+      }
+
+      function focusModelRow(model) {
+        const listEl = $("model-list");
+        for (const el of listEl.children) {
+          if (el.dataset && el.dataset.model === model) {
+            el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            el.classList.add("flash");
+            setTimeout(() => el.classList.remove("flash"), 900);
+            return;
+          }
+        }
+      }
+
+      function triggerModelFromDropdown(cred, model) {
+        setModelDropdownOpen(false);
+        $("model-search").blur();
+        runModelTest(cred, model);
+        focusModelRow(model);
+      }
+
+      function renderModelDropdown() {
+        const cred = currentCredential();
+        const kw = $("model-search").value.trim();
+        const models = visibleModels(cred);
+        const map = cred ? resultsByCred.get(cred.id) : null;
+        const container = $("model-dropdown-list");
+        container.replaceChildren();
+
+        if (!cred) {
+          $("model-dropdown-count").textContent = "暂无可用凭证";
+          const empty = document.createElement("div");
+          empty.className = "combo-empty";
+          empty.textContent = "请先选择可用凭证";
+          container.appendChild(empty);
+          return;
+        }
+
+        $("model-dropdown-count").textContent = (kw ? "匹配 " : "共 ") + models.length + " 个模型";
+
+        const hasExact = kw !== "" && models.some((m) => m.toLowerCase() === kw.toLowerCase());
+        const makeCustomItem = () => {
+          const busy = inFlight.has(flightKey(cred.id, kw));
+          const row = document.createElement("div");
+          row.className = "combo-item custom-row";
+          row.setAttribute("role", "option");
+          row.onclick = () => {
+            if (!busy) triggerModelFromDropdown(cred, kw);
+          };
+
+          const badge = document.createElement("span");
+          badge.className = "badge plain";
+          badge.textContent = "自定义";
+
+          const main = document.createElement("div");
+          main.className = "combo-item-main";
+          const title = document.createElement("div");
+          title.className = "combo-item-title mono";
+          title.textContent = kw;
+          main.appendChild(title);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn sm primary";
+          btn.disabled = busy;
+          btn.textContent = busy ? "测试中" : "测试";
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            triggerModelFromDropdown(cred, kw);
+          };
+
+          row.append(badge, main, btn);
+          return row;
+        };
+
+        if (models.length === 0) {
+          if (kw) {
+            container.appendChild(makeCustomItem());
+          } else {
+            const empty = document.createElement("div");
+            empty.className = "combo-empty";
+            empty.textContent = "该凭证暂无已注册模型，可直接输入模型名测试";
+            container.appendChild(empty);
+          }
+          return;
+        }
+
+        for (const model of models) {
+          const res = map ? map.get(model) : null;
+          const busy = inFlight.has(flightKey(cred.id, model));
+
+          const row = document.createElement("div");
+          row.className = "combo-item";
+          row.setAttribute("role", "option");
+          row.onclick = () => {
+            if (busy) return;
+            if (res) {
+              setModelDropdownOpen(false);
+              $("model-search").blur();
+              openDetail(cred, model);
+            } else {
+              triggerModelFromDropdown(cred, model);
+            }
+          };
+
+          const dot = document.createElement("span");
+          dot.className = "status-dot" + (busy ? " run" : res ? (res.ok ? " ok" : " err") : "");
+
+          const main = document.createElement("div");
+          main.className = "combo-item-main";
+
+          const title = document.createElement("div");
+          title.className = "combo-item-title mono";
+          appendHighlightedText(title, model, kw);
+          main.appendChild(title);
+
+          if (busy) {
+            const sub = document.createElement("div");
+            sub.className = "combo-item-sub";
+            sub.textContent = "正在请求...";
+            main.appendChild(sub);
+          } else if (res) {
+            const sub = document.createElement("div");
+            sub.className = "combo-item-sub " + (res.ok ? "ok" : "err");
+            const parts = ["HTTP " + res.status_code, res.latency_ms + "ms"];
+            if (typeof res.ttft_ms === "number") parts.push("TTFT " + res.ttft_ms + "ms");
+            const previewText = res.ok
+              ? (res.reply || "空回复").replace(/\s+/g, " ").trim()
+              : (res.error || "请求失败").replace(/\s+/g, " ").trim();
+            sub.textContent = parts.join(" · ") + " · " + previewText;
+            main.appendChild(sub);
+          }
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn sm" + (!res ? " primary" : "");
+          btn.disabled = busy;
+          btn.textContent = busy ? "测试中" : (res ? "重测" : "测试");
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            triggerModelFromDropdown(cred, model);
+          };
+
+          row.append(dot, main, btn);
+          container.appendChild(row);
+        }
+
+        if (kw && !hasExact) {
+          container.appendChild(makeCustomItem());
+        }
       }
 
       function renderModelSection() {
@@ -1307,25 +1755,14 @@
         const models = visibleModels(cred);
         const map = cred ? resultsByCred.get(cred.id) : null;
 
-        const showCustom = !!cred && kw !== "" && !models.some((m) => m.toLowerCase() === kw.toLowerCase());
-        $("custom-banner").classList.toggle("hidden", !showCustom);
-        if (showCustom) {
-          $("custom-banner-text").textContent = kw;
-          const busy = inFlight.has(flightKey(cred.id, kw));
-          $("custom-test-btn").disabled = busy;
-          $("custom-test-btn").textContent = busy ? "测试中" : "测试此模型";
-        }
+        updateCustomBanner();
 
         let okCount = 0;
         let failCount = 0;
-        const failedModels = [];
         if (map && cred) {
-          for (const [m, r] of map.entries()) {
+          for (const r of map.values()) {
             if (r.ok) okCount++;
-            else {
-              failCount++;
-              failedModels.push(m);
-            }
+            else failCount++;
           }
         }
 
@@ -1354,10 +1791,6 @@
           summaryBar.classList.add("hidden");
         }
 
-        $("batch-btn").disabled = !cred || models.length === 0 || batchRunning;
-        $("retry-failed-btn").classList.toggle("hidden", batchRunning || failCount === 0);
-        $("stop-batch-btn").classList.toggle("hidden", !batchRunning);
-
         const listEl = $("model-list");
         listEl.replaceChildren();
         if (!cred) {
@@ -1365,13 +1798,15 @@
           empty.className = "empty-state";
           empty.textContent = "暂无可用凭证";
           listEl.appendChild(empty);
+          if (modelDropdownOpen) renderModelDropdown();
           return;
         }
         if (models.length === 0) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
-          empty.textContent = kw ? "列表无匹配模型，可直接点击上方测试该模型" : "该凭证暂无已注册模型，可在上方输入模型名称直接测试";
+          empty.textContent = kw ? "列表无匹配模型，可直接测试该自定义模型" : "该凭证暂无已注册模型，可在上方输入模型名称直接测试";
           listEl.appendChild(empty);
+          if (modelDropdownOpen) renderModelDropdown();
           return;
         }
 
@@ -1381,6 +1816,7 @@
 
           const row = document.createElement("div");
           row.className = "model-item" + (res ? " clickable" : "");
+          row.dataset.model = model;
           if (res) {
             row.onclick = () => openDetail(cred, model);
           }
@@ -1393,7 +1829,7 @@
 
           const nameEl = document.createElement("div");
           nameEl.className = "model-name";
-          nameEl.textContent = model;
+          appendHighlightedText(nameEl, model, kw);
           main.appendChild(nameEl);
 
           if (busy) {
@@ -1439,6 +1875,8 @@
           row.append(dot, main, actions);
           listEl.appendChild(row);
         }
+
+        if (modelDropdownOpen) renderModelDropdown();
       }
 
       async function runModelTest(cred, model) {
@@ -1479,26 +1917,6 @@
         return res;
       }
 
-      async function runBatch(models) {
-        const cred = currentCredential();
-        if (!cred || models.length === 0 || batchRunning) return;
-        batchRunning = true;
-        batchAbort = false;
-        renderModelSection();
-        try {
-          for (let i = 0; i < models.length; i++) {
-            if (batchAbort) break;
-            $("batch-btn").textContent = "测试中 " + (i + 1) + "/" + models.length;
-            await runModelTest(cred, models[i]);
-          }
-        } finally {
-          batchRunning = false;
-          batchAbort = false;
-          $("batch-btn").textContent = "全部测试";
-          renderModelSection();
-        }
-      }
-
       function updateDetailIfActive(cred, model) {
         if (!activeDetail) return;
         if (activeDetail.cred.id === cred.id && activeDetail.model === model) {
@@ -1507,6 +1925,8 @@
       }
 
       function openDetail(cred, model) {
+        setCredDropdownOpen(false);
+        setModelDropdownOpen(false);
         activeDetail = { cred, model };
         $("d-raw").classList.add("hidden");
         $("d-copy-raw").classList.add("hidden");
@@ -1644,17 +2064,39 @@
       $("max-tokens").oninput = saveParams;
       $("prompt-input").oninput = saveParams;
 
+      $("cred-search").addEventListener("focus", () => {
+        setCredDropdownOpen(true);
+      });
+
       $("cred-search").oninput = () => {
         $("cred-search-clear").classList.toggle("hidden", !$("cred-search").value);
-        renderCredentialSelect();
-        renderModelSection();
+        if (!credDropdownOpen) {
+          setCredDropdownOpen(true);
+        } else {
+          renderCredentialDropdown();
+        }
       };
+
+      $("cred-search").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const list = searchedCredentials();
+          if (list.length > 0) {
+            e.preventDefault();
+            selectCredentialById(list[0].id);
+          }
+        }
+      });
 
       $("cred-search-clear").onclick = () => {
         $("cred-search").value = "";
         $("cred-search-clear").classList.add("hidden");
-        renderCredentialSelect();
-        renderModelSection();
+        $("cred-search").focus();
+        renderCredentialDropdown();
+      };
+
+      $("cred-dropdown-close").onclick = () => {
+        setCredDropdownOpen(false);
+        $("cred-search").blur();
       };
 
       $("hide-disabled").onchange = () => {
@@ -1663,6 +2105,7 @@
 
       $("cred-select").onchange = () => {
         selectedCredId = $("cred-select").value;
+        setModelDropdownOpen(false);
         renderCredentialMeta(currentCredential());
         renderModelSection();
       };
@@ -1670,46 +2113,45 @@
       $("prev-cred-btn").onclick = () => stepCredential(-1);
       $("next-cred-btn").onclick = () => stepCredential(1);
 
-      $("model-search").oninput = renderModelSection;
+      $("model-search").addEventListener("focus", () => {
+        setModelDropdownOpen(true);
+      });
+
+      $("model-search").oninput = () => {
+        if (!modelDropdownOpen) {
+          setModelDropdownOpen(true);
+        }
+        renderModelSection();
+      };
+
       $("model-search").addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           const cred = currentCredential();
           const kw = $("model-search").value.trim();
-          if (cred && kw) runModelTest(cred, kw);
+          if (!cred || !kw) return;
+          e.preventDefault();
+          const models = visibleModels(cred);
+          const exact = models.find((m) => m.toLowerCase() === kw.toLowerCase());
+          const target = exact || (models.length > 0 ? models[0] : kw);
+          triggerModelFromDropdown(cred, target);
         }
       });
 
       $("model-search-clear").onclick = () => {
         $("model-search").value = "";
         renderModelSection();
+        $("model-search").focus();
+      };
+
+      $("model-dropdown-close").onclick = () => {
+        setModelDropdownOpen(false);
+        $("model-search").blur();
       };
 
       $("custom-test-btn").onclick = () => {
         const cred = currentCredential();
         const kw = $("model-search").value.trim();
         if (cred && kw) runModelTest(cred, kw);
-      };
-
-      $("batch-btn").onclick = () => {
-        const cred = currentCredential();
-        if (!cred) return;
-        runBatch(visibleModels(cred));
-      };
-
-      $("retry-failed-btn").onclick = () => {
-        const cred = currentCredential();
-        if (!cred) return;
-        const map = resultsByCred.get(cred.id);
-        if (!map) return;
-        const failed = [];
-        for (const [m, r] of map.entries()) {
-          if (!r.ok) failed.push(m);
-        }
-        runBatch(failed);
-      };
-
-      $("stop-batch-btn").onclick = () => {
-        batchAbort = true;
       };
 
       $("clear-results-btn").onclick = () => {
@@ -1719,12 +2161,30 @@
         renderModelSection();
       };
 
+      document.addEventListener("pointerdown", (e) => {
+        if (credDropdownOpen && !$("cred-combo").contains(e.target)) {
+          setCredDropdownOpen(false);
+        }
+        if (modelDropdownOpen && !$("model-combo").contains(e.target)) {
+          setModelDropdownOpen(false);
+        }
+      });
+
       $("d-close").onclick = closeDetail;
       $("detail-backdrop").onclick = (e) => {
         if (e.target === $("detail-backdrop")) closeDetail();
       };
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && activeDetail) closeDetail();
+        if (e.key !== "Escape") return;
+        if (activeDetail) {
+          closeDetail();
+        } else if (credDropdownOpen) {
+          setCredDropdownOpen(false);
+          $("cred-search").blur();
+        } else if (modelDropdownOpen) {
+          setModelDropdownOpen(false);
+          $("model-search").blur();
+        }
       });
 
       $("d-retest").onclick = () => {

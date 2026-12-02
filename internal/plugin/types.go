@@ -13,7 +13,7 @@ const (
 
 	PluginID         = "model-tester"
 	PluginName       = "Model Tester"
-	Version          = "0.2.0"
+	Version          = "0.3.0"
 	Author           = "Wu2200"
 	GitHubRepository = "https://github.com/Wu2200/cpa-plugin-model-tester"
 

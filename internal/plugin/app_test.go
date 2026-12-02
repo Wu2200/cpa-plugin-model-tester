@@ -3,6 +3,7 @@ package plugin
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -56,7 +57,7 @@ func TestListCredentialsMergesModelsAndFiles(t *testing.T) {
 		case MethodHostAuthModels:
 			return json.Marshal(HostAuthModelsResponse{
 				Credentials: []HostAuthModels{
-					{ID: "cred-1", AuthIndex: "idx-1", Provider: "codex", Models: []string{"gpt-5.4", "gpt-5.3-codex", "gpt-5.4"}},
+					{ID: "cred-1", AuthIndex: "idx-1", Provider: "codex", Models: []string{"gpt-5.3-codex", "gpt-5.4", "gpt-5.4"}},
 					{ID: "cred-2", AuthIndex: "idx-2", Provider: "openai-compatible-demo", Models: []string{"deepseek-chat"}},
 				},
 			})
@@ -100,11 +101,39 @@ func TestListCredentialsMergesModelsAndFiles(t *testing.T) {
 	if len(body.Credentials) != 2 {
 		t.Fatalf("credentials len = %d, want 2", len(body.Credentials))
 	}
-	if body.Credentials[0].DisplayName != "user@example.com" || len(body.Credentials[0].Models) != 2 {
+	wantModels := []string{"gpt-5.4", "gpt-5.3-codex"}
+	if body.Credentials[0].DisplayName != "user@example.com" || !slices.Equal(body.Credentials[0].Models, wantModels) {
 		t.Fatalf("unexpected first credential: %+v", body.Credentials[0])
 	}
 	if body.Credentials[1].ID != "cred-2" || body.Credentials[1].Models[0] != "deepseek-chat" {
 		t.Fatalf("unexpected second credential: %+v", body.Credentials[1])
+	}
+}
+
+func TestUniqueSortedModelsDescending(t *testing.T) {
+	got := uniqueSortedModels([]string{
+		"gemini-2.5-flash",
+		"gemini-3-flash",
+		"gemini-3.1-flash-lite",
+		"gemini-3.8-flash-tiered",
+		"gemini-4-hydrogen-high",
+		"gemini-2.5-flash-thinking",
+		"gpt-5.4",
+		"gpt-5.10",
+		"gemini-3.1-flash-lite",
+	})
+	want := []string{
+		"gpt-5.10",
+		"gpt-5.4",
+		"gemini-4-hydrogen-high",
+		"gemini-3.8-flash-tiered",
+		"gemini-3.1-flash-lite",
+		"gemini-3-flash",
+		"gemini-2.5-flash-thinking",
+		"gemini-2.5-flash",
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
 	}
 }
 

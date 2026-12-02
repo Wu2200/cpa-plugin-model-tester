@@ -286,12 +286,60 @@ func uniqueSortedModels(models []string) []string {
 		out = append(out, trimmed)
 	}
 	slices.SortFunc(out, func(a, b string) int {
-		if c := strings.Compare(strings.ToLower(a), strings.ToLower(b)); c != 0 {
+		if c := compareNaturalFold(b, a); c != 0 {
 			return c
 		}
-		return strings.Compare(a, b)
+		return strings.Compare(b, a)
 	})
 	return out
+}
+
+func compareNaturalFold(a, b string) int {
+	ia, ib := 0, 0
+	for ia < len(a) && ib < len(b) {
+		ca, cb := a[ia], b[ib]
+		if isASCIIDigit(ca) && isASCIIDigit(cb) {
+			ja := ia + 1
+			for ja < len(a) && isASCIIDigit(a[ja]) {
+				ja++
+			}
+			jb := ib + 1
+			for jb < len(b) && isASCIIDigit(b[jb]) {
+				jb++
+			}
+			da, db := a[ia:ja], b[ib:jb]
+			ta, tb := strings.TrimLeft(da, "0"), strings.TrimLeft(db, "0")
+			if c := cmp.Compare(len(ta), len(tb)); c != 0 {
+				return c
+			}
+			if c := strings.Compare(ta, tb); c != 0 {
+				return c
+			}
+			if c := cmp.Compare(len(da), len(db)); c != 0 {
+				return c
+			}
+			ia, ib = ja, jb
+			continue
+		}
+		la, lb := toLowerASCII(ca), toLowerASCII(cb)
+		if la != lb {
+			return cmp.Compare(la, lb)
+		}
+		ia++
+		ib++
+	}
+	return cmp.Compare(len(a)-ia, len(b)-ib)
+}
+
+func isASCIIDigit(b byte) bool {
+	return b >= '0' && b <= '9'
+}
+
+func toLowerASCII(b byte) byte {
+	if b >= 'A' && b <= 'Z' {
+		return b + ('a' - 'A')
+	}
+	return b
 }
 
 type testModelRequest struct {
