@@ -602,12 +602,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: max(16px, var(--host-top-inset)) 16px 16px;
     }
     .sheet {
       width: 100%;
       max-width: 640px;
-      max-height: min(84dvh, 720px);
+      max-height: min(84dvh, calc(100dvh - var(--host-top-inset) - 24px));
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -619,11 +619,11 @@
     @media (max-width: 640px) {
       .sheet-backdrop {
         align-items: flex-end;
-        padding: 0;
+        padding: var(--host-top-inset) 0 0;
       }
       .sheet {
         max-width: 100%;
-        max-height: 86dvh;
+        max-height: calc(100dvh - var(--host-top-inset) - 8px);
         border-radius: 18px 18px 0 0;
         border-bottom: 0;
       }
@@ -813,9 +813,15 @@
           <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
         </div>
         <div class="cred-row">
+          <button id="prev-cred-btn" class="btn icon-only hidden" type="button" aria-label="上一个凭证">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
           <div class="cred-select-wrap">
             <select id="cred-select" aria-label="选择凭证"></select>
           </div>
+          <button id="next-cred-btn" class="btn icon-only hidden" type="button" aria-label="下一个凭证">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
         <div class="cred-meta">
           <div id="cred-meta-left" class="cred-meta-left"></div>
@@ -962,6 +968,9 @@
 
       syncHostInset();
       window.addEventListener("resize", syncHostInset);
+      try {
+        if (embedded) window.parent.addEventListener("resize", syncHostInset);
+      } catch (_) {}
 
       function panelStoredValue(name) {
         try {
@@ -1212,6 +1221,9 @@
         const list = filteredCredentials();
         const select = $("cred-select");
         select.replaceChildren();
+        const showStep = list.length > 1;
+        $("prev-cred-btn").classList.toggle("hidden", !showStep);
+        $("next-cred-btn").classList.toggle("hidden", !showStep);
         if (list.length === 0) {
           selectedCredId = "";
           select.appendChild(new Option("无匹配凭证", ""));
@@ -1229,6 +1241,17 @@
         }
         select.value = selectedCredId;
         renderCredentialMeta(currentCredential());
+      }
+
+      function stepCredential(delta) {
+        const list = filteredCredentials();
+        if (list.length <= 1) return;
+        const idx = list.findIndex((c) => c.id === selectedCredId);
+        const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+        selectedCredId = list[nextIdx].id;
+        $("cred-select").value = selectedCredId;
+        renderCredentialMeta(currentCredential());
+        renderModelSection();
       }
 
       function renderCredentialMeta(cred) {
@@ -1643,6 +1666,9 @@
         renderCredentialMeta(currentCredential());
         renderModelSection();
       };
+
+      $("prev-cred-btn").onclick = () => stepCredential(-1);
+      $("next-cred-btn").onclick = () => stepCredential(1);
 
       $("model-search").oninput = renderModelSection;
       $("model-search").addEventListener("keydown", (e) => {
