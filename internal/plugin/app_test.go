@@ -198,3 +198,33 @@ func TestExecuteModelTestNonStreamAndStream(t *testing.T) {
 		t.Fatalf("unexpected stream result: %+v closed=%s", streamRes, closedStreamID)
 	}
 }
+
+func TestExecuteNonStreamDetectsBodyErrorPayload(t *testing.T) {
+	app := NewApp()
+	app.SetHostCaller(func(method string, payload any) (json.RawMessage, error) {
+		return json.Marshal(HostModelExecutionResponse{
+			StatusCode: http.StatusOK,
+			Body:       []byte(`{"error":{"message":"quota exceeded"}}`),
+		})
+	})
+
+	reqBody, _ := json.Marshal(testModelRequest{AuthID: "cred-1", Model: "gpt-5.4", Prompt: "hi", Stream: false})
+	reqBytes, _ := json.Marshal(ManagementRequest{
+		Method: http.MethodPost,
+		Path:   managementBase + routeTest,
+		Body:   reqBody,
+	})
+	raw, err := app.HandleMethod(MethodManagementHandle, reqBytes)
+	if err != nil {
+		t.Fatalf("handle error: %v", err)
+	}
+	var env Envelope
+	_ = json.Unmarshal(raw, &env)
+	var mgmtResp ManagementResponse
+	_ = json.Unmarshal(env.Result, &mgmtResp)
+	var res testModelResult
+	_ = json.Unmarshal(mgmtResp.Body, &res)
+	if res.OK || res.Error != "quota exceeded" || res.ErrorCode != "upstream_error" {
+		t.Fatalf("unexpected result: %+v", res)
+	}
+}

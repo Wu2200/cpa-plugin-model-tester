@@ -399,9 +399,14 @@ func executeNonStreamTest(caller HostCaller, execReq HostModelExecutionRequest) 
 	if status == 0 {
 		status = http.StatusOK
 	}
-	reply, reasoning, respModel, usage := parseChatCompletionBody(resp.Body)
+	reply, reasoning, respModel, usage, bodyErr := parseChatCompletionBody(resp.Body)
+	ok := status >= 200 && status < 300 && bodyErr == ""
+	errCode := ""
+	if !ok && bodyErr != "" {
+		errCode = "upstream_error"
+	}
 	return testModelResult{
-		OK:            status >= 200 && status < 300,
+		OK:            ok,
 		StatusCode:    status,
 		LatencyMS:     latency,
 		AuthID:        execReq.AuthID,
@@ -411,6 +416,8 @@ func executeNonStreamTest(caller HostCaller, execReq HostModelExecutionRequest) 
 		Reply:         reply,
 		Reasoning:     reasoning,
 		Usage:         usage,
+		ErrorCode:     errCode,
+		Error:         bodyErr,
 		RawResponse:   truncateText(prettyOrRaw(resp.Body), maxRawResponseBytes),
 	}
 }
@@ -572,10 +579,11 @@ func failureTestResult(authID, model string, stream bool, latency int64, ttftMS 
 	}
 }
 
-func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, usage any) {
+func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, usage any, bodyErr string) {
 	var parsed struct {
 		Model   string `json:"model"`
 		Usage   any    `json:"usage"`
+		Error   any    `json:"error"`
 		Choices []struct {
 			Message struct {
 				Content          any    `json:"content"`
@@ -585,7 +593,7 @@ func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, us
 		} `json:"choices"`
 	}
 	if err := json.Unmarshal(raw, &parsed); err != nil {
-		return "", "", "", nil
+		return "", "", "", nil, ""
 	}
 	respModel = parsed.Model
 	usage = parsed.Usage
@@ -593,8 +601,25 @@ func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, us
 		msg := parsed.Choices[0].Message
 		reply = extractTextContent(msg.Content)
 		reasoning = cmp.Or(msg.ReasoningContent, msg.Reasoning)
+		return reply, reasoning, respModel, usage, ""
 	}
-	return reply, reasoning, respModel, usage
+	if parsed.Error != nil {
+		switch e := parsed.Error.(type) {
+		case string:
+			bodyErr = strings.TrimSpace(e)
+		case map[string]any:
+			if msg, ok := e["message"].(string); ok && strings.TrimSpace(msg) != "" {
+				bodyErr = strings.TrimSpace(msg)
+			} else if rawErr, errMarshal := json.Marshal(e); errMarshal == nil {
+				bodyErr = string(rawErr)
+			}
+		default:
+			if rawErr, errMarshal := json.Marshal(e); errMarshal == nil {
+				bodyErr = string(rawErr)
+			}
+		}
+	}
+	return reply, reasoning, respModel, usage, bodyErr
 }
 
 func extractTextContent(v any) string {

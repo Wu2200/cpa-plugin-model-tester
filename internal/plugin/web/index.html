@@ -3,356 +3,906 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Model Tester</title>
+  <title>模型测试</title>
   <style>
     :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-2: #f1f3f5;
-      --border: #e2e5ea;
-      --text: #16181d;
-      --muted: #646a73;
-      --accent: #18181b;
+      --host-top-inset: 16px;
+      --bg: #faf9f5;
+      --surface: #f0eee8;
+      --card: #fffdf9;
+      --surface-hover: #e9e6df;
+      --inset: #f6f4ee;
+      --border: #e3e1db;
+      --border-strong: #d5d2cb;
+      --text: #2d2a26;
+      --text-2: #6d6760;
+      --muted: #918a82;
+      --accent: #2d2a26;
+      --accent-hover: #46413b;
       --accent-text: #ffffff;
-      --ok-bg: #e7f7ee;
-      --ok-text: #137333;
-      --err-bg: #fdecec;
-      --err-text: #b42318;
-      --warn-bg: #fef6e7;
-      --warn-text: #9a6700;
-      --radius: 12px;
+      --ok: #10b981;
+      --ok-bg: #d1fae5;
+      --ok-text: #065f46;
+      --ok-border: #6ee7b7;
+      --err: #c65746;
+      --err-bg: rgba(198, 87, 70, 0.13);
+      --err-text: #8a3a30;
+      --err-border: rgba(198, 87, 70, 0.35);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --warn-text: #92400e;
+      --warn-border: rgba(217, 119, 6, 0.32);
+      --run: #2563eb;
+      --run-bg: rgba(37, 99, 235, 0.1);
+      --run-text: #1d4ed8;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --sheet-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+      --radius: 14px;
+      --radius-sm: 10px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+    html[data-theme="white"] {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --card: #ffffff;
+      --surface-hover: #efefef;
+      --inset: #fafafa;
+      --border: #e5e5e5;
+      --border-strong: #d4d4d4;
+    }
     html[data-theme="dark"] {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1f242d;
-      --border: #2a303c;
-      --text: #f0f2f5;
-      --muted: #9aa2b1;
-      --accent: #f0f2f5;
-      --accent-text: #111318;
-      --ok-bg: rgba(34, 197, 94, 0.16);
-      --ok-text: #6ee7a0;
-      --err-bg: rgba(239, 68, 68, 0.16);
-      --err-text: #fca5a5;
+      --bg: #151412;
+      --surface: #1d1b18;
+      --card: #1d1b18;
+      --surface-hover: #2a2723;
+      --inset: #191714;
+      --border: #3a3530;
+      --border-strong: #4a453f;
+      --text: #f6f4f1;
+      --text-2: #c9c3bb;
+      --muted: #9c958d;
+      --accent: #f0ece6;
+      --accent-hover: #dcd6cd;
+      --accent-text: #191714;
+      --ok: #0fae78;
+      --ok-bg: rgba(6, 78, 59, 0.36);
+      --ok-text: #6ee7b7;
+      --ok-border: #059669;
+      --err: #cf4b3a;
+      --err-bg: rgba(198, 87, 70, 0.22);
+      --err-text: #f1b0a6;
+      --err-border: rgba(198, 87, 70, 0.48);
+      --warn: #f59e0b;
       --warn-bg: rgba(245, 158, 11, 0.16);
       --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.36);
+      --run: #60a5fa;
+      --run-bg: rgba(96, 165, 250, 0.16);
+      --run-text: #93c5fd;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --sheet-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
     }
-    * { box-sizing: border-box; }
-    body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
-      padding: 16px;
-      font-family: var(--font);
+      padding: 0;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 960px;
+    .shell {
+      max-width: 980px;
       margin: 0 auto;
+      padding: var(--host-top-inset) clamp(12px, 3vw, 28px) max(28px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .topbar {
+    .page-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 36px;
     }
-    .title {
-      font-size: 18px;
-      font-weight: 700;
+    .head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .page-title {
       margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
-    .actions {
+    .head-stat {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    body.embedded .standalone-only {
+      display: none !important;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn.danger {
+      color: var(--err-text);
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+    .btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-2);
+    }
+    .btn.ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .btn.sm {
+      height: 29px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .btn.icon-only {
+      width: 34px;
+      padding: 0;
+    }
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .dot-indicator {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ok);
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--inset);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    select {
+      height: 38px;
+      cursor: pointer;
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      height: 36px;
+    }
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+    .provider-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .provider-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--inset);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-pill:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .tab-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .tab-count {
+      font-size: 11px;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+    .cred-row {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+    .cred-select-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .cred-meta {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .grid {
+    .cred-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cred-id {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .check-inline input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .settings-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
     }
-    @media (max-width: 720px) {
-      body { padding: 12px; }
-      .grid { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
-    label {
-      font-size: 13px;
+    .field-label {
+      font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text-2);
     }
-    input, select, textarea, button {
-      font-family: inherit;
-      font-size: 14px;
-    }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--surface);
-      color: var(--text);
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-    .row {
+    .settings-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
     }
-    .btn {
+    .models-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      padding-left: 32px;
+      padding-right: 30px;
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      font-size: 15px;
+      line-height: 1;
+    }
+    .search-clear:hover {
+      background: var(--surface-hover);
       color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
     }
-    .btn:hover:not(:disabled) {
-      background: var(--surface-2);
-    }
-    .btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-    .btn.primary:hover:not(:disabled) {
-      opacity: 0.9;
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .switch-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge.err { background: var(--err-bg); color: var(--err-text); }
-    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
-    .meta-strip {
+    .toolbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
     }
-    .mono {
-      font-family: var(--mono);
-      font-size: 12.5px;
-    }
-    pre {
-      margin: 0;
-      padding: 12px;
-      background: var(--surface-2);
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      max-height: 360px;
-    }
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .history-head {
+    .summary-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      font-size: 12px;
     }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 13px; }
+    .summary-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+    .badge.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+    .badge.run {
+      background: var(--run-bg);
+      color: var(--run-text);
+    }
+    .badge.plain {
+      background: var(--surface);
+      color: var(--text-2);
+      border-color: var(--border);
+    }
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--card);
+    }
+    .model-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+    .model-item:last-child {
+      border-bottom: 0;
+    }
+    .model-item.clickable {
+      cursor: pointer;
+    }
+    .model-item.clickable:hover {
+      background: var(--inset);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    .status-dot.ok {
+      background: var(--ok);
+    }
+    .status-dot.err {
+      background: var(--err);
+    }
+    .status-dot.run {
+      background: var(--run);
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .model-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .model-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .model-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-2);
+      min-width: 0;
+    }
+    .model-sub.ok {
+      color: var(--ok-text);
+    }
+    .model-sub.err {
+      color: var(--err-text);
+    }
+    .model-preview {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .model-latency {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      opacity: 0.88;
+    }
+    .model-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .custom-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--inset);
+      border: 1px dashed var(--border-strong);
+    }
+    .custom-banner-text {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      word-break: break-all;
+      color: var(--text);
+    }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: min(84dvh, 720px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--sheet-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .sheet-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .sheet {
+        max-width: 100%;
+        max-height: 86dvh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: 0;
+      }
+    }
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sheet-title-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sheet-model {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .sheet-cred {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .sheet-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }
+    .metric-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .detail-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--inset);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow: auto;
+    }
+    pre.err-text {
+      color: var(--err-text);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+    .sheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .spin {
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .hidden {
+      display: none !important;
+    }
+    .err-inline {
+      font-size: 12.5px;
+      color: var(--err-text);
+    }
+    .auth-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <h1 class="title">模型测试</h1>
-      <div class="actions">
-        <button id="refresh-btn" class="btn" type="button">刷新凭证</button>
-        <button id="theme-btn" class="btn" type="button">切换主题</button>
-        <button id="key-btn" class="btn" type="button">管理密钥</button>
+  <div class="shell">
+    <div class="page-head">
+      <div class="head-left">
+        <h1 class="page-title">模型测试</h1>
+        <span id="head-stat" class="head-stat"></span>
+      </div>
+      <div class="head-actions">
+        <button id="refresh-btn" class="btn" type="button">
+          <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>刷新</span>
+        </button>
+        <button id="params-btn" class="btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="14" r="2"/><circle cx="11" cy="21" r="2"/></svg>
+          <span>参数</span>
+          <span id="params-dot" class="dot-indicator hidden"></span>
+        </button>
+        <button id="theme-btn" class="btn icon-only standalone-only" type="button" aria-label="切换主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button id="key-btn" class="btn icon-only standalone-only" type="button" aria-label="管理密钥">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        </button>
       </div>
     </div>
 
     <div id="auth-card" class="card hidden">
       <div class="field">
-        <label for="mgmt-key-input">管理密钥</label>
-        <div class="row">
-          <input id="mgmt-key-input" type="password" placeholder="输入管理密钥" autocomplete="current-password" style="flex:1;min-width:180px;">
+        <label class="field-label" for="mgmt-key-input">管理密钥</label>
+        <div class="auth-row">
+          <input id="mgmt-key-input" type="password" placeholder="输入管理密钥" autocomplete="current-password">
           <button id="auth-save-btn" class="btn primary" type="button">连接</button>
         </div>
       </div>
-      <div id="auth-error" class="muted" style="color:var(--err-text);"></div>
+      <div id="auth-error" class="err-inline hidden"></div>
     </div>
 
-    <div id="main-panel" class="card hidden">
-      <div class="grid">
-        <div class="field">
-          <label for="cred-filter">筛选凭证</label>
-          <input id="cred-filter" type="text" placeholder="搜索凭证名称、邮箱、提供商或 ID">
-        </div>
-        <div class="field">
-          <label for="provider-filter">提供商</label>
-          <select id="provider-filter">
-            <option value="">全部</option>
-          </select>
+    <div id="params-card" class="card hidden">
+      <div class="settings-row">
+        <label class="check-inline">
+          <input id="stream-toggle" type="checkbox">
+          <span>流式输出</span>
+        </label>
+        <div class="cred-row" style="gap:6px;">
+          <label class="field-label" for="max-tokens">Max Tokens</label>
+          <input id="max-tokens" type="number" min="0" placeholder="不限制" style="width:96px;height:32px;">
         </div>
       </div>
-
       <div class="field">
-        <div class="row" style="justify-content:space-between;">
-          <label for="cred-select">凭证</label>
-          <label class="switch-label" style="font-size:12px;color:var(--muted);">
-            <input id="hide-disabled" type="checkbox" checked>
-            <span>隐藏已停用凭证</span>
-          </label>
-        </div>
-        <select id="cred-select"></select>
-        <div id="cred-meta" class="meta-strip"></div>
-      </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="model-filter">筛选模型</label>
-          <input id="model-filter" type="text" placeholder="搜索模型名称">
-        </div>
-        <div class="field">
-          <label for="model-select">模型</label>
-          <select id="model-select"></select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="custom-model">自定义模型</label>
-        <input id="custom-model" type="text" placeholder="留空使用上方所选模型">
-      </div>
-
-      <div class="field">
-        <label for="prompt-input">测试提示词</label>
+        <label class="field-label" for="prompt-input">测试提示词</label>
         <textarea id="prompt-input">Reply with OK.</textarea>
       </div>
+    </div>
 
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <label class="switch-label">
-            <input id="stream-toggle" type="checkbox">
-            <span>流式请求</span>
-          </label>
-          <div class="row" style="gap:6px;">
-            <label for="max-tokens" style="margin:0;">Max Tokens</label>
-            <input id="max-tokens" type="number" min="0" placeholder="不限制" style="width:100px;padding:6px 10px;">
+    <div id="workspace" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div id="provider-tabs" class="provider-tabs hidden"></div>
+        <div id="cred-search-wrap" class="search-box hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID">
+          <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+        </div>
+        <div class="cred-row">
+          <div class="cred-select-wrap">
+            <select id="cred-select" aria-label="选择凭证"></select>
           </div>
         </div>
-        <div class="row">
-          <button id="batch-btn" class="btn" type="button">批量测试当前凭证模型</button>
-          <button id="stop-batch-btn" class="btn hidden" type="button">停止</button>
-          <button id="test-btn" class="btn primary" type="button">发起测试</button>
+        <div class="cred-meta">
+          <div id="cred-meta-left" class="cred-meta-left"></div>
+          <label class="check-inline">
+            <input id="hide-disabled" type="checkbox" checked>
+            <span>隐藏已停用</span>
+          </label>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="models-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="model-search" type="text" placeholder="搜索模型或输入自定义模型名">
+            <button id="model-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+          </div>
+          <div class="toolbar-actions">
+            <button id="batch-btn" class="btn primary" type="button">全部测试</button>
+            <button id="retry-failed-btn" class="btn hidden" type="button">重测失败</button>
+            <button id="stop-batch-btn" class="btn danger hidden" type="button">停止</button>
+          </div>
+        </div>
+
+        <div id="custom-banner" class="custom-banner hidden">
+          <span id="custom-banner-text" class="custom-banner-text"></span>
+          <button id="custom-test-btn" class="btn sm primary" type="button">测试此模型</button>
+        </div>
+
+        <div id="summary-bar" class="summary-bar hidden">
+          <div id="summary-pills" class="summary-pills"></div>
+          <button id="clear-results-btn" class="btn sm ghost" type="button">清空结果</button>
+        </div>
+
+        <div id="model-list" class="model-list"></div>
       </div>
     </div>
+  </div>
 
-    <div id="result-card" class="card hidden">
-      <div class="history-head">
-        <div class="row">
-          <span id="res-badge" class="badge"></span>
-          <span id="res-title" class="mono"></span>
+  <div id="detail-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="sheet-title-row">
+            <span id="d-badge" class="badge"></span>
+            <span id="d-model" class="sheet-model"></span>
+          </div>
+          <div id="d-cred" class="sheet-cred"></div>
         </div>
-        <div id="res-metrics" class="meta-strip"></div>
+        <button id="d-close" class="btn sm ghost" type="button">关闭</button>
       </div>
-      <div id="res-error" class="hidden">
-        <label>错误信息</label>
-        <pre id="res-error-body" style="color:var(--err-text);"></pre>
-      </div>
-      <div id="res-reasoning-wrap" class="hidden">
-        <label>推理内容</label>
-        <pre id="res-reasoning-body"></pre>
-      </div>
-      <div id="res-reply-wrap" class="hidden">
-        <label>模型返回</label>
-        <pre id="res-reply-body"></pre>
-      </div>
-      <div>
-        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-          <label>原始响应</label>
-          <button id="toggle-raw-btn" class="btn" type="button" style="padding:4px 10px;font-size:12px;">展开</button>
+      <div class="sheet-body">
+        <div id="d-metrics" class="metrics-grid"></div>
+        <div id="d-error-wrap" class="detail-block hidden">
+          <div class="detail-block-head">
+            <span class="field-label">错误信息</span>
+            <button id="d-copy-error" class="btn sm ghost" type="button">复制</button>
+          </div>
+          <pre id="d-error" class="err-text"></pre>
         </div>
-        <pre id="res-raw-body" class="hidden"></pre>
+        <div id="d-reasoning-wrap" class="detail-block hidden">
+          <div class="detail-block-head">
+            <span class="field-label">推理内容</span>
+          </div>
+          <pre id="d-reasoning"></pre>
+        </div>
+        <div id="d-reply-wrap" class="detail-block hidden">
+          <div class="detail-block-head">
+            <span class="field-label">模型返回</span>
+            <button id="d-copy-reply" class="btn sm ghost" type="button">复制</button>
+          </div>
+          <pre id="d-reply"></pre>
+        </div>
+        <div id="d-raw-wrap" class="detail-block hidden">
+          <div class="detail-block-head">
+            <span class="field-label">原始响应</span>
+            <div style="display:flex;gap:4px;">
+              <button id="d-copy-raw" class="btn sm ghost hidden" type="button">复制</button>
+              <button id="d-toggle-raw" class="btn sm ghost" type="button">展开</button>
+            </div>
+          </div>
+          <pre id="d-raw" class="hidden"></pre>
+        </div>
       </div>
-    </div>
-
-    <div id="history-card" class="card hidden">
-      <div class="row" style="justify-content:space-between;">
-        <label>测试记录</label>
-        <button id="clear-history-btn" class="btn" type="button" style="padding:4px 10px;font-size:12px;">清空</button>
+      <div class="sheet-foot">
+        <button id="d-retest" class="btn primary" type="button">重新测试</button>
       </div>
-      <div id="history-list" class="history-list"></div>
     </div>
   </div>
 
@@ -362,13 +912,56 @@
       const BASE = "/v0/management/plugins/model-tester";
       const SESSION_KEY_STORAGE = "cpa-model-tester.mgmt-key";
       const THEME_STORAGE = "cpa-model-tester.theme";
+      const PARAMS_STORAGE = "cpa-model-tester.params.v1";
+      const DEFAULT_PROMPT = "Reply with OK.";
 
       const $ = (id) => document.getElementById(id);
+      const embedded = window.parent !== window;
+      document.body.classList.toggle("embedded", embedded);
 
       let mgmtKey = "";
       let credentials = [];
-      let history = [];
+      let selectedProvider = "";
+      let selectedCredId = "";
+      let batchRunning = false;
       let batchAbort = false;
+      const inFlight = new Set();
+      const resultsByCred = new Map();
+      let activeDetail = null;
+
+      function syncHostInset() {
+        if (!embedded) {
+          document.documentElement.style.setProperty("--host-top-inset", "16px");
+          return;
+        }
+        let inset = window.innerWidth <= 768 ? 78 : 78;
+        try {
+          const pdoc = window.parent.document;
+          if (pdoc) {
+            const nodes = pdoc.querySelectorAll(".main-header .header-actions, .main-header .mobile-sidebar-actions");
+            const frameRect = window.frameElement ? window.frameElement.getBoundingClientRect() : { top: 0 };
+            let foundVisible = false;
+            let maxBottom = 0;
+            for (const el of nodes) {
+              const st = window.parent.getComputedStyle(el);
+              if (st.display === "none" || st.visibility === "hidden") continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                foundVisible = true;
+                const relBottom = rect.bottom - frameRect.top;
+                if (relBottom > maxBottom) maxBottom = relBottom;
+              }
+            }
+            if (foundVisible) {
+              inset = maxBottom > 0 ? Math.ceil(maxBottom + 14) : 16;
+            }
+          }
+        } catch (_) {}
+        document.documentElement.style.setProperty("--host-top-inset", inset + "px");
+      }
+
+      syncHostInset();
+      window.addEventListener("resize", syncHostInset);
 
       function panelStoredValue(name) {
         try {
@@ -401,50 +994,88 @@
 
       function detectTheme() {
         try {
-          if (window.parent !== window && window.parent.document) {
-            const parentTheme = window.parent.document.documentElement.getAttribute("data-theme");
-            if (parentTheme === "dark" || parentTheme === "white") return parentTheme;
+          if (embedded && window.parent.document) {
+            const pt = window.parent.document.documentElement.getAttribute("data-theme");
+            if (pt === "dark" || pt === "white") return pt;
+            return "";
           }
         } catch (_) {}
         try {
           const saved = localStorage.getItem(THEME_STORAGE);
-          if (saved === "dark" || saved === "white") return saved;
+          if (saved === "dark" || saved === "white" || saved === "") return saved;
         } catch (_) {}
         const stored = panelStoredValue("cli-proxy-theme")?.state?.theme;
         if (stored === "dark" || stored === "white") return stored;
-        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "white";
+        if (stored === "light") return "";
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "";
       }
 
       function applyTheme(theme) {
         const root = document.documentElement;
-        if (theme === "dark") {
-          root.setAttribute("data-theme", "dark");
-          root.style.colorScheme = "dark";
+        if (theme === "dark" || theme === "white") {
+          root.setAttribute("data-theme", theme);
         } else {
-          root.setAttribute("data-theme", "white");
-          root.style.colorScheme = "light";
+          root.removeAttribute("data-theme");
         }
+        root.style.colorScheme = theme === "dark" ? "dark" : "light";
       }
 
       applyTheme(detectTheme());
       try {
-        if (window.parent !== window && window.parent.document) {
-          new MutationObserver(() => applyTheme(detectTheme())).observe(window.parent.document.documentElement, {
+        if (embedded && window.parent.document) {
+          new MutationObserver(() => {
+            applyTheme(detectTheme());
+            syncHostInset();
+          }).observe(window.parent.document.documentElement, {
             attributes: true,
-            attributeFilter: ["data-theme"]
+            attributeFilter: ["data-theme", "class"]
           });
         }
       } catch (_) {}
 
-      $("theme-btn").onclick = () => {
-        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "white" : "dark";
-        try { localStorage.setItem(THEME_STORAGE, next); } catch (_) {}
-        applyTheme(next);
-      };
+      function loadParams() {
+        try {
+          const raw = localStorage.getItem(PARAMS_STORAGE);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (typeof saved.stream === "boolean") $("stream-toggle").checked = saved.stream;
+          if (typeof saved.prompt === "string" && saved.prompt.trim()) $("prompt-input").value = saved.prompt;
+          if (typeof saved.maxTokens === "number" && saved.maxTokens > 0) $("max-tokens").value = String(saved.maxTokens);
+        } catch (_) {}
+        updateParamsDot();
+      }
 
-      $("key-btn").onclick = () => {
-        $("auth-card").classList.toggle("hidden");
-      };
+      function saveParams() {
+        const data = {
+          stream: $("stream-toggle").checked,
+          prompt: $("prompt-input").value,
+          maxTokens: parseInt($("max-tokens").value, 10) || 0
+        };
+        try { localStorage.setItem(PARAMS_STORAGE, JSON.stringify(data)); } catch (_) {}
+        updateParamsDot();
+      }
+
+      function updateParamsDot() {
+        const modified = $("stream-toggle").checked ||
+          (parseInt($("max-tokens").value, 10) || 0) > 0 ||
+          ($("prompt-input").value.trim() !== "" && $("prompt-input").value.trim() !== DEFAULT_PROMPT);
+        $("params-dot").classList.toggle("hidden", !modified);
+      }
+
+      loadParams();
+
+      function credResults(credId) {
+        let map = resultsByCred.get(credId);
+        if (!map) {
+          map = new Map();
+          resultsByCred.set(credId, map);
+        }
+        return map;
+      }
+
+      function flightKey(credId, model) {
+        return credId + "::" + model;
+      }
 
       async function apiFetch(method, suffix, body) {
         const headers = { Authorization: "Bearer " + mgmtKey };
@@ -470,341 +1101,511 @@
 
       function showAuthPrompt(message) {
         $("auth-card").classList.remove("hidden");
-        $("auth-error").textContent = message || "";
+        const errEl = $("auth-error");
+        if (message) {
+          errEl.textContent = message;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.textContent = "";
+          errEl.classList.add("hidden");
+        }
       }
 
       async function loadCredentials() {
         $("refresh-btn").disabled = true;
+        $("refresh-icon").classList.add("spin");
         try {
           const data = await apiFetch("GET", "/credentials");
           credentials = Array.isArray(data?.credentials) ? data.credentials : [];
           $("auth-card").classList.add("hidden");
-          $("auth-error").textContent = "";
-          $("main-panel").classList.remove("hidden");
-          renderProviderFilter();
-          renderCredentialSelect();
+          $("auth-error").classList.add("hidden");
+          $("workspace").classList.remove("hidden");
+          $("cred-search-wrap").classList.toggle("hidden", credentials.length <= 8);
+          renderAll();
         } catch (err) {
           if (err.status === 401 || err.status === 403) {
-            $("main-panel").classList.add("hidden");
+            $("workspace").classList.add("hidden");
             showAuthPrompt("鉴权失败，请检查管理密钥");
           } else {
-            showAuthPrompt("加载凭证失败: " + (err.message || err));
+            showAuthPrompt("加载凭证失败：" + (err.message || err));
           }
         } finally {
           $("refresh-btn").disabled = false;
+          $("refresh-icon").classList.remove("spin");
         }
       }
 
-      function renderProviderFilter() {
-        const prev = $("provider-filter").value;
-        const providers = Array.from(new Set(credentials.map((c) => c.provider).filter(Boolean))).sort();
-        const select = $("provider-filter");
-        select.replaceChildren(new Option("全部", ""));
-        for (const p of providers) {
-          select.appendChild(new Option(p, p));
-        }
-        if (providers.includes(prev)) select.value = prev;
+      function visibleByDisabled() {
+        const hideDisabled = $("hide-disabled").checked;
+        return credentials.filter((c) => !hideDisabled || !c.disabled);
       }
 
       function filteredCredentials() {
-        const keyword = $("cred-filter").value.trim().toLowerCase();
-        const provider = $("provider-filter").value;
-        const hideDisabled = $("hide-disabled").checked;
-        return credentials.filter((c) => {
-          if (hideDisabled && c.disabled) return false;
-          if (provider && c.provider !== provider) return false;
-          if (!keyword) return true;
+        const kw = $("cred-search").value.trim().toLowerCase();
+        return visibleByDisabled().filter((c) => {
+          if (selectedProvider && c.provider !== selectedProvider) return false;
+          if (!kw) return true;
           const hay = [c.display_name, c.provider, c.email, c.account, c.note, c.name, c.id].join(" ").toLowerCase();
-          return hay.includes(keyword);
+          return hay.includes(kw);
         });
+      }
+
+      function currentCredential() {
+        return credentials.find((c) => c.id === selectedCredId) || null;
+      }
+
+      function renderAll() {
+        const activeCount = visibleByDisabled().length;
+        $("head-stat").textContent = activeCount + " 个凭证";
+        renderProviderTabs();
+        renderCredentialSelect();
+        renderModelSection();
+      }
+
+      function renderProviderTabs() {
+        const list = visibleByDisabled();
+        const counts = new Map();
+        for (const c of list) {
+          const p = c.provider || "unknown";
+          counts.set(p, (counts.get(p) || 0) + 1);
+        }
+        const providers = Array.from(counts.keys()).sort();
+        const wrap = $("provider-tabs");
+        if (providers.length <= 1) {
+          selectedProvider = "";
+          wrap.classList.add("hidden");
+          wrap.replaceChildren();
+          return;
+        }
+        if (selectedProvider && !counts.has(selectedProvider)) {
+          selectedProvider = "";
+        }
+        wrap.classList.remove("hidden");
+        wrap.replaceChildren();
+
+        const makeTab = (value, label, count) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-pill" + (selectedProvider === value ? " active" : "");
+          const t = document.createElement("span");
+          t.textContent = label;
+          const n = document.createElement("span");
+          n.className = "tab-count";
+          n.textContent = String(count);
+          btn.append(t, n);
+          btn.onclick = () => {
+            selectedProvider = value;
+            renderProviderTabs();
+            renderCredentialSelect();
+            renderModelSection();
+          };
+          return btn;
+        };
+
+        wrap.appendChild(makeTab("", "全部", list.length));
+        for (const p of providers) {
+          wrap.appendChild(makeTab(p, p, counts.get(p)));
+        }
       }
 
       function renderCredentialSelect() {
         const list = filteredCredentials();
         const select = $("cred-select");
-        const prev = select.value;
         select.replaceChildren();
         if (list.length === 0) {
+          selectedCredId = "";
           select.appendChild(new Option("无匹配凭证", ""));
           renderCredentialMeta(null);
-          renderModelSelect(null);
           return;
         }
+        if (!list.some((c) => c.id === selectedCredId)) {
+          selectedCredId = list[0].id;
+        }
         for (const c of list) {
-          const statusParts = [];
-          if (c.disabled) statusParts.push("已停用");
-          else if (c.unavailable) statusParts.push("冷却中");
-          const suffix = statusParts.length ? " - " + statusParts.join("/") : "";
-          const label = "[" + (c.provider || "unknown") + "] " + c.display_name + " (" + c.models.length + ")" + suffix;
+          const prefix = selectedProvider ? "" : "[" + (c.provider || "unknown") + "] ";
+          const stateText = c.disabled ? " · 已停用" : c.unavailable ? " · 冷却中" : "";
+          const label = prefix + c.display_name + " · " + c.models.length + " 模型" + stateText;
           select.appendChild(new Option(label, c.id));
         }
-        if (list.some((c) => c.id === prev)) select.value = prev;
-        onCredentialChange();
-      }
-
-      function selectedCredential() {
-        const id = $("cred-select").value;
-        return credentials.find((c) => c.id === id) || null;
-      }
-
-      function onCredentialChange() {
-        const cred = selectedCredential();
-        renderCredentialMeta(cred);
-        renderModelSelect(cred);
+        select.value = selectedCredId;
+        renderCredentialMeta(currentCredential());
       }
 
       function renderCredentialMeta(cred) {
-        const wrap = $("cred-meta");
-        wrap.replaceChildren();
+        const left = $("cred-meta-left");
+        left.replaceChildren();
         if (!cred) return;
-        const tags = [];
+
+        const badge = document.createElement("span");
         if (cred.disabled) {
-          const s = document.createElement("span");
-          s.className = "badge err";
-          s.textContent = "已停用";
-          tags.push(s);
+          badge.className = "badge err";
+          badge.textContent = "已停用";
         } else if (cred.unavailable) {
-          const s = document.createElement("span");
-          s.className = "badge warn";
-          s.textContent = "不可用";
-          tags.push(s);
+          badge.className = "badge warn";
+          badge.textContent = "冷却中";
         } else {
-          const s = document.createElement("span");
-          s.className = "badge ok";
-          s.textContent = "可用";
-          tags.push(s);
+          badge.className = "badge ok";
+          badge.textContent = "可用";
         }
-        const info = document.createElement("span");
-        info.className = "mono";
-        info.textContent = "ID: " + cred.id + " | 模型数: " + cred.models.length;
-        tags.push(info);
-        wrap.replaceChildren(...tags);
+
+        const providerBadge = document.createElement("span");
+        providerBadge.className = "badge plain";
+        providerBadge.textContent = cred.provider || "unknown";
+
+        const idEl = document.createElement("span");
+        idEl.className = "cred-id";
+        idEl.textContent = cred.id;
+        idEl.title = cred.id;
+
+        left.append(badge, providerBadge, idEl);
       }
 
-      function renderModelSelect(cred) {
-        const select = $("model-select");
-        const prev = select.value;
-        select.replaceChildren();
-        if (!cred || cred.models.length === 0) {
-          select.appendChild(new Option("该凭证暂无已注册模型", ""));
+      function visibleModels(cred) {
+        if (!cred) return [];
+        const kw = $("model-search").value.trim().toLowerCase();
+        const base = Array.isArray(cred.models) ? cred.models : [];
+        const map = resultsByCred.get(cred.id);
+        const extras = [];
+        if (map) {
+          for (const m of map.keys()) {
+            if (!base.includes(m)) extras.push(m);
+          }
+        }
+        const combined = [...extras, ...base];
+        if (!kw) return combined;
+        return combined.filter((m) => m.toLowerCase().includes(kw));
+      }
+
+      function renderModelSection() {
+        const cred = currentCredential();
+        const kw = $("model-search").value.trim();
+        $("model-search-clear").classList.toggle("hidden", !kw);
+
+        const models = visibleModels(cred);
+        const map = cred ? resultsByCred.get(cred.id) : null;
+
+        const showCustom = !!cred && kw !== "" && !models.some((m) => m.toLowerCase() === kw.toLowerCase());
+        $("custom-banner").classList.toggle("hidden", !showCustom);
+        if (showCustom) {
+          $("custom-banner-text").textContent = kw;
+          const busy = inFlight.has(flightKey(cred.id, kw));
+          $("custom-test-btn").disabled = busy;
+          $("custom-test-btn").textContent = busy ? "测试中" : "测试此模型";
+        }
+
+        let okCount = 0;
+        let failCount = 0;
+        const failedModels = [];
+        if (map && cred) {
+          for (const [m, r] of map.entries()) {
+            if (r.ok) okCount++;
+            else {
+              failCount++;
+              failedModels.push(m);
+            }
+          }
+        }
+
+        const summaryBar = $("summary-bar");
+        if (cred && (okCount > 0 || failCount > 0)) {
+          summaryBar.classList.remove("hidden");
+          const pills = $("summary-pills");
+          pills.replaceChildren();
+          if (okCount > 0) {
+            const p = document.createElement("span");
+            p.className = "badge ok";
+            p.textContent = "通过 " + okCount;
+            pills.appendChild(p);
+          }
+          if (failCount > 0) {
+            const p = document.createElement("span");
+            p.className = "badge err";
+            p.textContent = "失败 " + failCount;
+            pills.appendChild(p);
+          }
+          const totalPill = document.createElement("span");
+          totalPill.className = "badge plain";
+          totalPill.textContent = "列表 " + models.length;
+          pills.appendChild(totalPill);
+        } else {
+          summaryBar.classList.add("hidden");
+        }
+
+        $("batch-btn").disabled = !cred || models.length === 0 || batchRunning;
+        $("retry-failed-btn").classList.toggle("hidden", batchRunning || failCount === 0);
+        $("stop-batch-btn").classList.toggle("hidden", !batchRunning);
+
+        const listEl = $("model-list");
+        listEl.replaceChildren();
+        if (!cred) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "暂无可用凭证";
+          listEl.appendChild(empty);
           return;
         }
-        const kw = $("model-filter").value.trim().toLowerCase();
-        const models = cred.models.filter((m) => !kw || m.toLowerCase().includes(kw));
         if (models.length === 0) {
-          select.appendChild(new Option("无匹配模型", ""));
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = kw ? "列表无匹配模型，可直接点击上方测试该模型" : "该凭证暂无已注册模型，可在上方输入模型名称直接测试";
+          listEl.appendChild(empty);
           return;
         }
-        for (const m of models) {
-          select.appendChild(new Option(m, m));
-        }
-        if (models.includes(prev)) select.value = prev;
-      }
 
-      function activeModel() {
-        const custom = $("custom-model").value.trim();
-        if (custom) return custom;
-        return $("model-select").value.trim();
-      }
+        for (const model of models) {
+          const res = map ? map.get(model) : null;
+          const busy = inFlight.has(flightKey(cred.id, model));
 
-      function renderResult(res, credName) {
-        $("result-card").classList.remove("hidden");
-        const badge = $("res-badge");
-        badge.className = "badge " + (res.ok ? "ok" : "err");
-        badge.textContent = res.ok ? "通过" : "失败";
-
-        $("res-title").textContent = (credName ? credName + " / " : "") + res.model;
-
-        const metrics = [];
-        metrics.push("HTTP " + res.status_code);
-        metrics.push("耗时 " + res.latency_ms + " ms");
-        if (typeof res.ttft_ms === "number") metrics.push("TTFT " + res.ttft_ms + " ms");
-        if (res.usage && typeof res.usage === "object") {
-          const p = res.usage.prompt_tokens ?? res.usage.input_tokens;
-          const c = res.usage.completion_tokens ?? res.usage.output_tokens;
-          const t = res.usage.total_tokens;
-          if (t !== undefined) metrics.push("Tokens " + t + (p !== undefined && c !== undefined ? " (" + p + "/" + c + ")" : ""));
-        }
-        $("res-metrics").textContent = metrics.join(" · ");
-
-        if (res.error) {
-          $("res-error").classList.remove("hidden");
-          $("res-error-body").textContent = (res.error_code ? "[" + res.error_code + "] " : "") + res.error;
-        } else {
-          $("res-error").classList.add("hidden");
-        }
-
-        if (res.reasoning) {
-          $("res-reasoning-wrap").classList.remove("hidden");
-          $("res-reasoning-body").textContent = res.reasoning;
-        } else {
-          $("res-reasoning-wrap").classList.add("hidden");
-        }
-
-        if (res.reply) {
-          $("res-reply-wrap").classList.remove("hidden");
-          $("res-reply-body").textContent = res.reply;
-        } else {
-          $("res-reply-wrap").classList.add("hidden");
-        }
-
-        $("res-raw-body").textContent = res.raw_response || "";
-      }
-
-      function pushHistory(res, credName) {
-        history.unshift({ res, credName, time: new Date().toLocaleTimeString() });
-        if (history.length > 30) history.length = 30;
-        renderHistory();
-      }
-
-      function renderHistory() {
-        const card = $("history-card");
-        const list = $("history-list");
-        if (history.length === 0) {
-          card.classList.add("hidden");
-          return;
-        }
-        card.classList.remove("hidden");
-        list.replaceChildren();
-        for (const item of history) {
           const row = document.createElement("div");
-          row.className = "history-item";
-          row.onclick = () => renderResult(item.res, item.credName);
+          row.className = "model-item" + (res ? " clickable" : "");
+          if (res) {
+            row.onclick = () => openDetail(cred, model);
+          }
 
-          const head = document.createElement("div");
-          head.className = "history-head";
+          const dot = document.createElement("span");
+          dot.className = "status-dot" + (busy ? " run" : res ? (res.ok ? " ok" : " err") : "");
 
-          const left = document.createElement("div");
-          left.className = "row";
-          const badge = document.createElement("span");
-          badge.className = "badge " + (item.res.ok ? "ok" : "err");
-          badge.textContent = item.res.ok ? "通过" : "失败";
-          const name = document.createElement("span");
-          name.className = "mono";
-          name.textContent = item.credName + " / " + item.res.model;
-          left.append(badge, name);
+          const main = document.createElement("div");
+          main.className = "model-main";
 
-          const right = document.createElement("span");
-          right.className = "muted mono";
-          right.textContent = item.res.latency_ms + " ms · " + item.time;
-          head.append(left, right);
+          const nameEl = document.createElement("div");
+          nameEl.className = "model-name";
+          nameEl.textContent = model;
+          main.appendChild(nameEl);
 
-          const preview = document.createElement("div");
-          preview.className = "muted";
-          const text = item.res.ok ? (item.res.reply || "(空返回)") : (item.res.error || "失败");
-          preview.textContent = text.slice(0, 120);
+          if (busy) {
+            const sub = document.createElement("div");
+            sub.className = "model-sub";
+            sub.textContent = "正在请求...";
+            main.appendChild(sub);
+          } else if (res) {
+            const sub = document.createElement("div");
+            sub.className = "model-sub " + (res.ok ? "ok" : "err");
 
-          row.append(head, preview);
-          list.appendChild(row);
+            const lat = document.createElement("span");
+            lat.className = "model-latency";
+            const parts = ["HTTP " + res.status_code, res.latency_ms + "ms"];
+            if (typeof res.ttft_ms === "number") parts.push("TTFT " + res.ttft_ms + "ms");
+            lat.textContent = parts.join(" · ");
+
+            const preview = document.createElement("span");
+            preview.className = "model-preview";
+            const previewText = res.ok
+              ? (res.reply || "空回复").replace(/\s+/g, " ").trim()
+              : (res.error || "请求失败").replace(/\s+/g, " ").trim();
+            preview.textContent = previewText;
+
+            sub.append(lat, preview);
+            main.appendChild(sub);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "model-actions";
+
+          const testBtn = document.createElement("button");
+          testBtn.type = "button";
+          testBtn.className = "btn sm" + (!res ? " primary" : "");
+          testBtn.disabled = busy;
+          testBtn.textContent = busy ? "测试中" : (res ? "重测" : "测试");
+          testBtn.onclick = (e) => {
+            e.stopPropagation();
+            runModelTest(cred, model);
+          };
+          actions.appendChild(testBtn);
+
+          row.append(dot, main, actions);
+          listEl.appendChild(row);
         }
       }
 
-      async function runSingleTest(cred, model) {
+      async function runModelTest(cred, model) {
+        const key = flightKey(cred.id, model);
+        if (inFlight.has(key)) return null;
+        inFlight.add(key);
+        renderModelSection();
+        updateDetailIfActive(cred, model);
+
         const prompt = $("prompt-input").value;
         const stream = $("stream-toggle").checked;
         const maxTokens = parseInt($("max-tokens").value, 10) || 0;
-        const res = await apiFetch("POST", "/test", {
-          auth_id: cred.id,
-          model,
-          prompt,
-          stream,
-          max_tokens: maxTokens
-        });
-        renderResult(res, cred.display_name);
-        pushHistory(res, cred.display_name);
-        return res;
-      }
-
-      $("test-btn").onclick = async () => {
-        const cred = selectedCredential();
-        const model = activeModel();
-        if (!cred) {
-          showAuthPrompt("请先选择凭证");
-          return;
-        }
-        if (!model) {
-          alert("请选择或输入模型名称");
-          return;
-        }
-        $("test-btn").disabled = true;
-        $("batch-btn").disabled = true;
-        $("test-btn").textContent = "测试中...";
+        let res;
         try {
-          await runSingleTest(cred, model);
+          res = await apiFetch("POST", "/test", {
+            auth_id: cred.id,
+            model,
+            prompt,
+            stream,
+            max_tokens: maxTokens
+          });
         } catch (err) {
-          renderResult({
+          res = {
             ok: false,
             status_code: err.status || 0,
             latency_ms: 0,
+            auth_id: cred.id,
             model,
+            stream,
             error: err.message || String(err)
-          }, cred.display_name);
+          };
         } finally {
-          $("test-btn").disabled = false;
-          $("batch-btn").disabled = false;
-          $("test-btn").textContent = "发起测试";
+          inFlight.delete(key);
         }
-      };
+        credResults(cred.id).set(model, res);
+        renderModelSection();
+        updateDetailIfActive(cred, model);
+        return res;
+      }
 
-      $("batch-btn").onclick = async () => {
-        const cred = selectedCredential();
-        if (!cred || cred.models.length === 0) {
-          alert("当前凭证没有可测试的模型");
-          return;
-        }
-        const kw = $("model-filter").value.trim().toLowerCase();
-        const models = cred.models.filter((m) => !kw || m.toLowerCase().includes(kw));
-        if (models.length === 0) return;
-
+      async function runBatch(models) {
+        const cred = currentCredential();
+        if (!cred || models.length === 0 || batchRunning) return;
+        batchRunning = true;
         batchAbort = false;
-        $("test-btn").disabled = true;
-        $("batch-btn").disabled = true;
-        $("stop-batch-btn").classList.remove("hidden");
+        renderModelSection();
         try {
           for (let i = 0; i < models.length; i++) {
             if (batchAbort) break;
-            $("batch-btn").textContent = "测试中 (" + (i + 1) + "/" + models.length + ")";
-            try {
-              await runSingleTest(cred, models[i]);
-            } catch (err) {
-              const failRes = {
-                ok: false,
-                status_code: err.status || 0,
-                latency_ms: 0,
-                model: models[i],
-                error: err.message || String(err)
-              };
-              renderResult(failRes, cred.display_name);
-              pushHistory(failRes, cred.display_name);
-            }
+            $("batch-btn").textContent = "测试中 " + (i + 1) + "/" + models.length;
+            await runModelTest(cred, models[i]);
           }
         } finally {
-          $("test-btn").disabled = false;
-          $("batch-btn").disabled = false;
-          $("batch-btn").textContent = "批量测试当前凭证模型";
-          $("stop-batch-btn").classList.add("hidden");
+          batchRunning = false;
+          batchAbort = false;
+          $("batch-btn").textContent = "全部测试";
+          renderModelSection();
         }
+      }
+
+      function updateDetailIfActive(cred, model) {
+        if (!activeDetail) return;
+        if (activeDetail.cred.id === cred.id && activeDetail.model === model) {
+          renderDetailContent(cred, model);
+        }
+      }
+
+      function openDetail(cred, model) {
+        activeDetail = { cred, model };
+        $("d-raw").classList.add("hidden");
+        $("d-copy-raw").classList.add("hidden");
+        $("d-toggle-raw").textContent = "展开";
+        renderDetailContent(cred, model);
+        $("detail-backdrop").classList.remove("hidden");
+      }
+
+      function closeDetail() {
+        activeDetail = null;
+        $("detail-backdrop").classList.add("hidden");
+      }
+
+      function renderDetailContent(cred, model) {
+        const res = credResults(cred.id).get(model);
+        const busy = inFlight.has(flightKey(cred.id, model));
+
+        const badge = $("d-badge");
+        if (busy) {
+          badge.className = "badge run";
+          badge.textContent = "测试中";
+        } else if (res?.ok) {
+          badge.className = "badge ok";
+          badge.textContent = "通过";
+        } else {
+          badge.className = "badge err";
+          badge.textContent = "失败";
+        }
+
+        $("d-model").textContent = model;
+        $("d-cred").textContent = (cred.provider || "unknown") + " · " + cred.display_name;
+        $("d-retest").disabled = busy;
+        $("d-retest").textContent = busy ? "测试中" : "重新测试";
+
+        const metrics = $("d-metrics");
+        metrics.replaceChildren();
+        if (res) {
+          const addMetric = (label, val) => {
+            const box = document.createElement("div");
+            box.className = "metric-box";
+            const l = document.createElement("span");
+            l.className = "metric-label";
+            l.textContent = label;
+            const v = document.createElement("span");
+            v.className = "metric-val";
+            v.textContent = val;
+            box.append(l, v);
+            metrics.appendChild(box);
+          };
+          addMetric("状态码", String(res.status_code || "-"));
+          addMetric("总耗时", res.latency_ms + " ms");
+          if (typeof res.ttft_ms === "number") addMetric("首字延迟", res.ttft_ms + " ms");
+          if (res.response_model && res.response_model !== res.model) {
+            addMetric("实际模型", res.response_model);
+          }
+          if (res.usage && typeof res.usage === "object") {
+            const p = res.usage.prompt_tokens ?? res.usage.input_tokens;
+            const c = res.usage.completion_tokens ?? res.usage.output_tokens;
+            const t = res.usage.total_tokens;
+            if (t !== undefined) {
+              addMetric("Tokens", p !== undefined && c !== undefined ? t + " / " + p + "+" + c : String(t));
+            }
+          }
+        }
+
+        const errText = res?.error ? ((res.error_code ? "[" + res.error_code + "] " : "") + res.error) : "";
+        $("d-error-wrap").classList.toggle("hidden", !errText);
+        $("d-error").textContent = errText;
+
+        const reasoning = res?.reasoning || "";
+        $("d-reasoning-wrap").classList.toggle("hidden", !reasoning);
+        $("d-reasoning").textContent = reasoning;
+
+        const reply = res?.reply || "";
+        $("d-reply-wrap").classList.toggle("hidden", !reply);
+        $("d-reply").textContent = reply;
+
+        const rawText = res?.raw_response || "";
+        $("d-raw-wrap").classList.toggle("hidden", !rawText);
+        $("d-raw").textContent = rawText;
+      }
+
+      async function copyText(text, btn) {
+        if (!text) return;
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "已复制";
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); btn.textContent = "已复制"; } catch (_) {}
+          ta.remove();
+        }
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      }
+
+      $("refresh-btn").onclick = loadCredentials;
+
+      $("params-btn").onclick = () => {
+        $("params-card").classList.toggle("hidden");
       };
 
-      $("stop-batch-btn").onclick = () => {
-        batchAbort = true;
+      $("theme-btn").onclick = () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "";
+        const next = cur === "dark" ? "" : "dark";
+        try { localStorage.setItem(THEME_STORAGE, next); } catch (_) {}
+        applyTheme(next);
       };
 
-      $("toggle-raw-btn").onclick = () => {
-        const el = $("res-raw-body");
-        const hidden = el.classList.toggle("hidden");
-        $("toggle-raw-btn").textContent = hidden ? "展开" : "收起";
-      };
-
-      $("clear-history-btn").onclick = () => {
-        history = [];
-        renderHistory();
+      $("key-btn").onclick = () => {
+        $("auth-card").classList.toggle("hidden");
       };
 
       $("auth-save-btn").onclick = async () => {
         const k = $("mgmt-key-input").value.trim();
         if (!k) {
-          $("auth-error").textContent = "请输入管理密钥";
+          showAuthPrompt("请输入管理密钥");
           return;
         }
         mgmtKey = k;
@@ -812,12 +1613,108 @@
         await loadCredentials();
       };
 
-      $("refresh-btn").onclick = loadCredentials;
-      $("cred-filter").oninput = renderCredentialSelect;
-      $("provider-filter").onchange = renderCredentialSelect;
-      $("hide-disabled").onchange = renderCredentialSelect;
-      $("cred-select").onchange = onCredentialChange;
-      $("model-filter").oninput = () => renderModelSelect(selectedCredential());
+      $("mgmt-key-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("auth-save-btn").click();
+      });
+
+      $("stream-toggle").onchange = saveParams;
+      $("max-tokens").oninput = saveParams;
+      $("prompt-input").oninput = saveParams;
+
+      $("cred-search").oninput = () => {
+        $("cred-search-clear").classList.toggle("hidden", !$("cred-search").value);
+        renderCredentialSelect();
+        renderModelSection();
+      };
+
+      $("cred-search-clear").onclick = () => {
+        $("cred-search").value = "";
+        $("cred-search-clear").classList.add("hidden");
+        renderCredentialSelect();
+        renderModelSection();
+      };
+
+      $("hide-disabled").onchange = () => {
+        renderAll();
+      };
+
+      $("cred-select").onchange = () => {
+        selectedCredId = $("cred-select").value;
+        renderCredentialMeta(currentCredential());
+        renderModelSection();
+      };
+
+      $("model-search").oninput = renderModelSection;
+      $("model-search").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const cred = currentCredential();
+          const kw = $("model-search").value.trim();
+          if (cred && kw) runModelTest(cred, kw);
+        }
+      });
+
+      $("model-search-clear").onclick = () => {
+        $("model-search").value = "";
+        renderModelSection();
+      };
+
+      $("custom-test-btn").onclick = () => {
+        const cred = currentCredential();
+        const kw = $("model-search").value.trim();
+        if (cred && kw) runModelTest(cred, kw);
+      };
+
+      $("batch-btn").onclick = () => {
+        const cred = currentCredential();
+        if (!cred) return;
+        runBatch(visibleModels(cred));
+      };
+
+      $("retry-failed-btn").onclick = () => {
+        const cred = currentCredential();
+        if (!cred) return;
+        const map = resultsByCred.get(cred.id);
+        if (!map) return;
+        const failed = [];
+        for (const [m, r] of map.entries()) {
+          if (!r.ok) failed.push(m);
+        }
+        runBatch(failed);
+      };
+
+      $("stop-batch-btn").onclick = () => {
+        batchAbort = true;
+      };
+
+      $("clear-results-btn").onclick = () => {
+        const cred = currentCredential();
+        if (!cred) return;
+        resultsByCred.delete(cred.id);
+        renderModelSection();
+      };
+
+      $("d-close").onclick = closeDetail;
+      $("detail-backdrop").onclick = (e) => {
+        if (e.target === $("detail-backdrop")) closeDetail();
+      };
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activeDetail) closeDetail();
+      });
+
+      $("d-retest").onclick = () => {
+        if (!activeDetail) return;
+        runModelTest(activeDetail.cred, activeDetail.model);
+      };
+
+      $("d-toggle-raw").onclick = () => {
+        const hidden = $("d-raw").classList.toggle("hidden");
+        $("d-toggle-raw").textContent = hidden ? "展开" : "收起";
+        $("d-copy-raw").classList.toggle("hidden", hidden);
+      };
+
+      $("d-copy-error").onclick = () => copyText($("d-error").textContent, $("d-copy-error"));
+      $("d-copy-reply").onclick = () => copyText($("d-reply").textContent, $("d-copy-reply"));
+      $("d-copy-raw").onclick = () => copyText($("d-raw").textContent, $("d-copy-raw"));
 
       mgmtKey = readPanelKey();
       if (mgmtKey) {

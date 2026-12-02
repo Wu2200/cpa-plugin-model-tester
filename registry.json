@@ -6,7 +6,7 @@
       "name": "Model Tester",
       "description": "Test any model on a selected credential directly from the CLIProxyAPI Management Center.",
       "author": "Wu2200",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "repository": "https://github.com/Wu2200/cpa-plugin-model-tester",
       "homepage": "https://github.com/Wu2200/cpa-plugin-model-tester",
       "license": "MIT",
