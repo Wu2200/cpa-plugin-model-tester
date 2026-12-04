@@ -140,6 +140,40 @@
     body.embedded .standalone-only {
       display: none !important;
     }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .mode-btn {
+      height: 34px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mode-btn:hover:not(.active) {
+      color: var(--text);
+    }
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    .view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -187,6 +221,14 @@
     .btn.primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
+    }
+    .btn.danger {
+      color: var(--err-text);
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+    .btn.danger:hover:not(:disabled) {
+      opacity: 0.9;
     }
     .btn.ghost {
       border-color: transparent;
@@ -254,6 +296,10 @@
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
       background: var(--card);
+    }
+    input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     .provider-tabs {
       display: flex;
@@ -362,6 +408,12 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .settings-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .models-toolbar {
       display: flex;
       align-items: center;
@@ -408,7 +460,7 @@
       font-size: 15px;
       line-height: 1;
     }
-    .search-clear:hover {
+    .search-clear:hover:not(:disabled) {
       background: var(--surface-hover);
       color: var(--text);
     }
@@ -538,6 +590,25 @@
       color: var(--ok);
       flex-shrink: 0;
     }
+    .check-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .check-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .check-stat {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
     .summary-bar {
       display: flex;
       align-items: center;
@@ -555,6 +626,47 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-2);
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .filter-pill:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .filter-pill.ok-pill.active {
+      background: var(--ok-text);
+      border-color: var(--ok-text);
+      color: #ffffff;
+    }
+    .filter-pill.err-pill.active {
+      background: var(--err);
+      border-color: var(--err);
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .filter-pill.ok-pill.active {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #111827;
     }
     .badge {
       display: inline-flex;
@@ -620,6 +732,54 @@
     .model-item.flash {
       background: var(--surface);
     }
+    .multi-cred-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px 9px 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .multi-cred-item:last-child {
+      border-bottom: 0;
+    }
+    .multi-cred-item:hover {
+      background: var(--inset);
+    }
+    .cred-check-hit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .cred-check-hit:hover {
+      background: var(--surface-hover);
+    }
+    .cred-check-hit input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .multi-cred-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .multi-cred-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
     .status-dot {
       width: 8px;
       height: 8px;
@@ -671,6 +831,9 @@
     }
     .model-sub.err {
       color: var(--err-text);
+    }
+    .model-sub.muted {
+      color: var(--muted);
     }
     .model-preview {
       overflow: hidden;
@@ -916,9 +1079,15 @@
           <input id="stream-toggle" type="checkbox">
           <span>流式输出</span>
         </label>
-        <div class="cred-row" style="gap:6px;">
-          <label class="field-label" for="max-tokens">Max Tokens</label>
-          <input id="max-tokens" type="number" min="0" placeholder="不限制" style="width:96px;height:32px;">
+        <div class="settings-group">
+          <div class="cred-row" style="gap:6px;">
+            <label class="field-label" for="concurrency-input">并发数</label>
+            <input id="concurrency-input" type="number" min="1" max="20" value="5" style="width:72px;height:32px;">
+          </div>
+          <div class="cred-row" style="gap:6px;">
+            <label class="field-label" for="max-tokens">Max Tokens</label>
+            <input id="max-tokens" type="number" min="0" placeholder="不限制" style="width:92px;height:32px;">
+          </div>
         </div>
       </div>
       <div class="field">
@@ -928,75 +1097,141 @@
     </div>
 
     <div id="workspace" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card">
-        <div id="provider-tabs" class="provider-tabs hidden"></div>
-        <div id="cred-combo" class="search-combo">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID" autocomplete="off">
-            <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
-          </div>
-          <div id="cred-dropdown" class="combo-panel" style="z-index:45;" role="listbox" aria-label="凭证列表">
-            <div class="combo-panel-inner">
-              <div class="combo-panel-head">
-                <span id="cred-dropdown-count"></span>
-                <button id="cred-dropdown-close" class="btn xs ghost" type="button">收起</button>
+      <div class="mode-switch" role="tablist" aria-label="测试模式">
+        <button id="mode-single-btn" class="mode-btn active" type="button" role="tab" aria-selected="true">单凭证测模型</button>
+        <button id="mode-multi-btn" class="mode-btn" type="button" role="tab" aria-selected="false">多凭证测单模型</button>
+      </div>
+
+      <div id="single-view" class="view-stack">
+        <div class="card">
+          <div id="provider-tabs" class="provider-tabs hidden"></div>
+          <div id="cred-combo" class="search-combo">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID" autocomplete="off">
+              <button id="cred-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+            </div>
+            <div id="cred-dropdown" class="combo-panel" style="z-index:45;" role="listbox" aria-label="凭证列表">
+              <div class="combo-panel-inner">
+                <div class="combo-panel-head">
+                  <span id="cred-dropdown-count"></span>
+                  <button id="cred-dropdown-close" class="btn xs ghost" type="button">收起</button>
+                </div>
+                <div id="cred-dropdown-list" class="combo-panel-list"></div>
               </div>
-              <div id="cred-dropdown-list" class="combo-panel-list"></div>
             </div>
           </div>
-        </div>
-        <div class="cred-row">
-          <button id="prev-cred-btn" class="btn icon-only hidden" type="button" aria-label="上一个凭证">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <div class="cred-select-wrap">
-            <select id="cred-select" aria-label="选择凭证"></select>
+          <div class="cred-row">
+            <button id="prev-cred-btn" class="btn icon-only hidden" type="button" aria-label="上一个凭证">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="cred-select-wrap">
+              <select id="cred-select" aria-label="选择凭证"></select>
+            </div>
+            <button id="next-cred-btn" class="btn icon-only hidden" type="button" aria-label="下一个凭证">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
-          <button id="next-cred-btn" class="btn icon-only hidden" type="button" aria-label="下一个凭证">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
+          <div class="cred-meta">
+            <div id="cred-meta-left" class="cred-meta-left"></div>
+            <label class="check-inline">
+              <input id="hide-disabled" type="checkbox" checked>
+              <span>隐藏已停用</span>
+            </label>
+          </div>
         </div>
-        <div class="cred-meta">
-          <div id="cred-meta-left" class="cred-meta-left"></div>
-          <label class="check-inline">
-            <input id="hide-disabled" type="checkbox" checked>
-            <span>隐藏已停用</span>
-          </label>
+
+        <div class="card">
+          <div class="models-toolbar">
+            <div id="model-combo" class="search-combo">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="model-search" type="text" placeholder="搜索模型或输入自定义模型名" autocomplete="off">
+                <button id="model-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+              </div>
+              <div id="model-dropdown" class="combo-panel" style="z-index:40;" role="listbox" aria-label="模型列表">
+                <div class="combo-panel-inner">
+                  <div class="combo-panel-head">
+                    <span id="model-dropdown-count"></span>
+                    <button id="model-dropdown-close" class="btn xs ghost" type="button">收起</button>
+                  </div>
+                  <div id="model-dropdown-list" class="combo-panel-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="custom-banner" class="custom-banner hidden">
+            <span id="custom-banner-text" class="custom-banner-text"></span>
+            <button id="custom-test-btn" class="btn sm primary" type="button">测试此模型</button>
+          </div>
+
+          <div id="summary-bar" class="summary-bar hidden">
+            <div id="summary-pills" class="summary-pills"></div>
+            <button id="clear-results-btn" class="btn sm ghost" type="button">清空结果</button>
+          </div>
+
+          <div id="model-list" class="model-list"></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="models-toolbar">
-          <div id="model-combo" class="search-combo">
-            <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="model-search" type="text" placeholder="搜索模型或输入自定义模型名" autocomplete="off">
-              <button id="model-search-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
-            </div>
-            <div id="model-dropdown" class="combo-panel" style="z-index:40;" role="listbox" aria-label="模型列表">
-              <div class="combo-panel-inner">
-                <div class="combo-panel-head">
-                  <span id="model-dropdown-count"></span>
-                  <button id="model-dropdown-close" class="btn xs ghost" type="button">收起</button>
+      <div id="multi-view" class="view-stack hidden">
+        <div class="card">
+          <div class="models-toolbar">
+            <div id="multi-model-combo" class="search-combo">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="multi-model-input" type="text" placeholder="搜索或输入要测试的模型" autocomplete="off">
+                <button id="multi-model-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+              </div>
+              <div id="multi-model-dropdown" class="combo-panel" style="z-index:45;" role="listbox" aria-label="模型列表">
+                <div class="combo-panel-inner">
+                  <div class="combo-panel-head">
+                    <span id="multi-model-dropdown-count"></span>
+                    <button id="multi-model-dropdown-close" class="btn xs ghost" type="button">收起</button>
+                  </div>
+                  <div id="multi-model-dropdown-list" class="combo-panel-list"></div>
                 </div>
-                <div id="model-dropdown-list" class="combo-panel-list"></div>
               </div>
             </div>
+            <button id="multi-run-btn" class="btn primary" type="button">开始测试</button>
           </div>
         </div>
 
-        <div id="custom-banner" class="custom-banner hidden">
-          <span id="custom-banner-text" class="custom-banner-text"></span>
-          <button id="custom-test-btn" class="btn sm primary" type="button">测试此模型</button>
-        </div>
+        <div class="card">
+          <div id="multi-provider-tabs" class="provider-tabs hidden"></div>
+          <div class="models-toolbar">
+            <div class="search-box" style="flex:1;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="multi-cred-search" type="text" placeholder="搜索凭证名称、邮箱或 ID" autocomplete="off">
+              <button id="multi-cred-clear" class="search-clear hidden" type="button" aria-label="清空">×</button>
+            </div>
+            <label class="check-inline">
+              <input id="multi-hide-disabled" type="checkbox" checked>
+              <span>隐藏已停用</span>
+            </label>
+          </div>
 
-        <div id="summary-bar" class="summary-bar hidden">
-          <div id="summary-pills" class="summary-pills"></div>
-          <button id="clear-results-btn" class="btn sm ghost" type="button">清空结果</button>
-        </div>
+          <div class="check-toolbar">
+            <div class="check-actions">
+              <button id="multi-select-all-btn" class="btn sm" type="button">全选</button>
+              <button id="multi-invert-btn" class="btn sm" type="button">反选</button>
+              <button id="multi-clear-select-btn" class="btn sm ghost" type="button">清空</button>
+            </div>
+            <span id="multi-select-stat" class="check-stat"></span>
+          </div>
 
-        <div id="model-list" class="model-list"></div>
+          <div id="multi-summary-bar" class="summary-bar hidden">
+            <div id="multi-summary-pills" class="summary-pills"></div>
+            <div class="check-actions">
+              <button id="multi-retry-failed-btn" class="btn sm hidden" type="button">重测失败</button>
+              <button id="multi-copy-btn" class="btn sm ghost hidden" type="button">复制结果</button>
+              <button id="multi-clear-results-btn" class="btn sm ghost hidden" type="button">清空结果</button>
+            </div>
+          </div>
+
+          <div id="multi-cred-list" class="model-list"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1059,7 +1294,9 @@
       const SESSION_KEY_STORAGE = "cpa-model-tester.mgmt-key";
       const THEME_STORAGE = "cpa-model-tester.theme";
       const PARAMS_STORAGE = "cpa-model-tester.params.v1";
+      const MODE_STORAGE = "cpa-model-tester.mode.v1";
       const DEFAULT_PROMPT = "Reply with OK.";
+      const DEFAULT_CONCURRENCY = 5;
 
       const $ = (id) => document.getElementById(id);
       const embedded = window.parent !== window;
@@ -1067,13 +1304,33 @@
 
       let mgmtKey = "";
       let credentials = [];
+      let activeMode = "single";
       let selectedProvider = "";
       let selectedCredId = "";
       let credDropdownOpen = false;
       let modelDropdownOpen = false;
+      let multiModelDropdownOpen = false;
+      let multiModelFiltering = false;
+      let multiViewFilter = "all";
+      let multiBatchRunning = false;
+      let multiBatchAbort = false;
+      let multiBatchModel = "";
+      let multiBatchTotal = 0;
+      let multiBatchDone = 0;
+
+      const checkedCredIds = new Set();
+      const multiQueued = new Set();
+      const multiAbortControllers = new Set();
       const inFlight = new Set();
       const resultsByCred = new Map();
       let activeDetail = null;
+
+      try {
+        const savedMode = localStorage.getItem(MODE_STORAGE);
+        if (savedMode === "single" || savedMode === "multi") {
+          activeMode = savedMode;
+        }
+      } catch (_) {}
 
       function syncHostInset() {
         if (!embedded) {
@@ -1182,6 +1439,12 @@
         }
       } catch (_) {}
 
+      function clampConcurrency(val) {
+        const n = parseInt(val, 10);
+        if (!Number.isFinite(n) || n < 1) return DEFAULT_CONCURRENCY;
+        return Math.min(20, n);
+      }
+
       function loadParams() {
         try {
           const raw = localStorage.getItem(PARAMS_STORAGE);
@@ -1190,22 +1453,29 @@
           if (typeof saved.stream === "boolean") $("stream-toggle").checked = saved.stream;
           if (typeof saved.prompt === "string" && saved.prompt.trim()) $("prompt-input").value = saved.prompt;
           if (typeof saved.maxTokens === "number" && saved.maxTokens > 0) $("max-tokens").value = String(saved.maxTokens);
+          if (typeof saved.concurrency === "number" && saved.concurrency >= 1) {
+            $("concurrency-input").value = String(clampConcurrency(saved.concurrency));
+          }
         } catch (_) {}
         updateParamsDot();
       }
 
       function saveParams() {
+        const concurrency = clampConcurrency($("concurrency-input").value);
         const data = {
           stream: $("stream-toggle").checked,
           prompt: $("prompt-input").value,
-          maxTokens: parseInt($("max-tokens").value, 10) || 0
+          maxTokens: parseInt($("max-tokens").value, 10) || 0,
+          concurrency
         };
         try { localStorage.setItem(PARAMS_STORAGE, JSON.stringify(data)); } catch (_) {}
         updateParamsDot();
       }
 
       function updateParamsDot() {
+        const concurrency = clampConcurrency($("concurrency-input").value);
         const modified = $("stream-toggle").checked ||
+          concurrency !== DEFAULT_CONCURRENCY ||
           (parseInt($("max-tokens").value, 10) || 0) > 0 ||
           ($("prompt-input").value.trim() !== "" && $("prompt-input").value.trim() !== DEFAULT_PROMPT);
         $("params-dot").classList.toggle("hidden", !modified);
@@ -1224,6 +1494,44 @@
 
       function flightKey(credId, model) {
         return credId + "::" + model;
+      }
+
+      function compareNaturalFold(a, b) {
+        let ia = 0, ib = 0;
+        while (ia < a.length && ib < b.length) {
+          const ca = a.charCodeAt(ia);
+          const cb = b.charCodeAt(ib);
+          if (ca >= 48 && ca <= 57 && cb >= 48 && cb <= 57) {
+            let ja = ia + 1;
+            while (ja < a.length && a.charCodeAt(ja) >= 48 && a.charCodeAt(ja) <= 57) ja++;
+            let jb = ib + 1;
+            while (jb < b.length && b.charCodeAt(jb) >= 48 && b.charCodeAt(jb) <= 57) jb++;
+            const da = a.slice(ia, ja);
+            const db = b.slice(ib, jb);
+            const ta = da.replace(/^0+/, "");
+            const tb = db.replace(/^0+/, "");
+            if (ta.length !== tb.length) return ta.length - tb.length;
+            if (ta !== tb) return ta < tb ? -1 : 1;
+            if (da.length !== db.length) return da.length - db.length;
+            ia = ja;
+            ib = jb;
+            continue;
+          }
+          const la = (ca >= 65 && ca <= 90) ? ca + 32 : ca;
+          const lb = (cb >= 65 && cb <= 90) ? cb + 32 : cb;
+          if (la !== lb) return la - lb;
+          ia++;
+          ib++;
+        }
+        return (a.length - ia) - (b.length - ib);
+      }
+
+      function sortModelsDescending(list) {
+        return list.sort((a, b) => {
+          const c = compareNaturalFold(b, a);
+          if (c !== 0) return c;
+          return b < a ? -1 : b > a ? 1 : 0;
+        });
       }
 
       function appendHighlightedText(parent, text, query) {
@@ -1264,8 +1572,9 @@
       }
 
       function setCredDropdownOpen(open) {
-        if (open && modelDropdownOpen) {
-          setModelDropdownOpen(false);
+        if (open) {
+          if (modelDropdownOpen) setModelDropdownOpen(false);
+          if (multiModelDropdownOpen) setMultiModelDropdownOpen(false);
         }
         credDropdownOpen = open;
         $("cred-dropdown").classList.toggle("open", open);
@@ -1276,8 +1585,9 @@
       }
 
       function setModelDropdownOpen(open) {
-        if (open && credDropdownOpen) {
-          setCredDropdownOpen(false);
+        if (open) {
+          if (credDropdownOpen) setCredDropdownOpen(false);
+          if (multiModelDropdownOpen) setMultiModelDropdownOpen(false);
         }
         modelDropdownOpen = open;
         $("model-dropdown").classList.toggle("open", open);
@@ -1288,13 +1598,27 @@
         updateCustomBanner();
       }
 
-      async function apiFetch(method, suffix, body) {
+      function setMultiModelDropdownOpen(open) {
+        if (open) {
+          if (credDropdownOpen) setCredDropdownOpen(false);
+          if (modelDropdownOpen) setModelDropdownOpen(false);
+        }
+        multiModelDropdownOpen = open;
+        $("multi-model-dropdown").classList.toggle("open", open);
+        if (open) {
+          renderMultiModelDropdown();
+          scrollComboIntoView($("multi-model-combo"));
+        }
+      }
+
+      async function apiFetch(method, suffix, body, signal) {
         const headers = { Authorization: "Bearer " + mgmtKey };
         const init = { method, cache: "no-store", headers };
         if (body !== undefined) {
           headers["Content-Type"] = "application/json";
           init.body = JSON.stringify(body);
         }
+        if (signal) init.signal = signal;
         const resp = await fetch(location.origin + BASE + suffix, init);
         const text = await resp.text();
         let data = null;
@@ -1328,6 +1652,10 @@
         try {
           const data = await apiFetch("GET", "/credentials");
           credentials = Array.isArray(data?.credentials) ? data.credentials : [];
+          const validIds = new Set(credentials.map((c) => c.id));
+          for (const id of Array.from(checkedCredIds)) {
+            if (!validIds.has(id)) checkedCredIds.delete(id);
+          }
           $("auth-card").classList.add("hidden");
           $("auth-error").classList.add("hidden");
           $("workspace").classList.remove("hidden");
@@ -1367,16 +1695,51 @@
         return credentials.find((c) => c.id === selectedCredId) || null;
       }
 
-      function renderAll() {
-        const activeCount = visibleByDisabled().length;
-        $("head-stat").textContent = activeCount + " 个凭证";
-        renderProviderTabs();
-        renderCredentialSelect();
-        if (credDropdownOpen) renderCredentialDropdown();
-        renderModelSection();
+      function applyModeUI() {
+        const isMulti = activeMode === "multi";
+        $("mode-single-btn").classList.toggle("active", !isMulti);
+        $("mode-single-btn").setAttribute("aria-selected", String(!isMulti));
+        $("mode-multi-btn").classList.toggle("active", isMulti);
+        $("mode-multi-btn").setAttribute("aria-selected", String(isMulti));
+        $("single-view").classList.toggle("hidden", isMulti);
+        $("multi-view").classList.toggle("hidden", !isMulti);
       }
 
-      function renderProviderTabs() {
+      function switchMode(mode) {
+        if (mode !== "single" && mode !== "multi") return;
+        activeMode = mode;
+        try { localStorage.setItem(MODE_STORAGE, mode); } catch (_) {}
+        setCredDropdownOpen(false);
+        setModelDropdownOpen(false);
+        setMultiModelDropdownOpen(false);
+        applyModeUI();
+        renderAll();
+      }
+
+      function renderActiveView() {
+        if (activeMode === "multi") {
+          renderMultiAll();
+        } else {
+          renderModelSection();
+        }
+      }
+
+      function renderAll() {
+        applyModeUI();
+        const activeCount = visibleByDisabled().length;
+        $("head-stat").textContent = activeCount + " 个凭证";
+        renderProviderTabsInto($("provider-tabs"));
+        renderProviderTabsInto($("multi-provider-tabs"));
+        if (activeMode === "single") {
+          renderCredentialSelect();
+          if (credDropdownOpen) renderCredentialDropdown();
+          renderModelSection();
+        } else {
+          renderMultiAll();
+        }
+      }
+
+      function renderProviderTabsInto(wrap) {
         const list = visibleByDisabled();
         const counts = new Map();
         for (const c of list) {
@@ -1384,7 +1747,6 @@
           counts.set(p, (counts.get(p) || 0) + 1);
         }
         const providers = Array.from(counts.keys()).sort();
-        const wrap = $("provider-tabs");
         if (providers.length <= 1) {
           selectedProvider = "";
           wrap.classList.add("hidden");
@@ -1410,10 +1772,8 @@
           btn.onclick = () => {
             selectedProvider = value;
             setModelDropdownOpen(false);
-            renderProviderTabs();
-            renderCredentialSelect();
-            if (credDropdownOpen) renderCredentialDropdown();
-            renderModelSection();
+            setMultiModelDropdownOpen(false);
+            renderAll();
           };
           return btn;
         };
@@ -1476,6 +1836,7 @@
           return;
         }
 
+        const frag = document.createDocumentFragment();
         for (const c of list) {
           const item = document.createElement("div");
           const isSelected = c.id === selectedCredId;
@@ -1508,22 +1869,26 @@
           item.append(dot, main);
 
           if (isSelected) {
-            const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            check.setAttribute("viewBox", "0 0 24 24");
-            check.setAttribute("fill", "none");
-            check.setAttribute("stroke", "currentColor");
-            check.setAttribute("stroke-width", "2.5");
-            check.setAttribute("stroke-linecap", "round");
-            check.setAttribute("stroke-linejoin", "round");
-            check.setAttribute("class", "check-mark");
-            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("d", "M20 6 9 17l-5-5");
-            check.appendChild(path);
-            item.appendChild(check);
+            item.appendChild(createCheckIcon());
           }
-
-          container.appendChild(item);
+          frag.appendChild(item);
         }
+        container.appendChild(frag);
+      }
+
+      function createCheckIcon() {
+        const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        check.setAttribute("viewBox", "0 0 24 24");
+        check.setAttribute("fill", "none");
+        check.setAttribute("stroke", "currentColor");
+        check.setAttribute("stroke-width", "2.5");
+        check.setAttribute("stroke-linecap", "round");
+        check.setAttribute("stroke-linejoin", "round");
+        check.setAttribute("class", "check-mark");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M20 6 9 17l-5-5");
+        check.appendChild(path);
+        return check;
       }
 
       function stepCredential(delta) {
@@ -1682,6 +2047,7 @@
           return;
         }
 
+        const frag = document.createDocumentFragment();
         for (const model of models) {
           const res = map ? map.get(model) : null;
           const busy = inFlight.has(flightKey(cred.id, model));
@@ -1719,12 +2085,7 @@
           } else if (res) {
             const sub = document.createElement("div");
             sub.className = "combo-item-sub " + (res.ok ? "ok" : "err");
-            const parts = ["HTTP " + res.status_code, res.latency_ms + "ms"];
-            if (typeof res.ttft_ms === "number") parts.push("TTFT " + res.ttft_ms + "ms");
-            const previewText = res.ok
-              ? (res.reply || "空回复").replace(/\s+/g, " ").trim()
-              : (res.error || "请求失败").replace(/\s+/g, " ").trim();
-            sub.textContent = parts.join(" · ") + " · " + previewText;
+            sub.textContent = formatResultLine(res);
             main.appendChild(sub);
           }
 
@@ -1739,12 +2100,22 @@
           };
 
           row.append(dot, main, btn);
-          container.appendChild(row);
+          frag.appendChild(row);
         }
+        container.appendChild(frag);
 
         if (kw && !hasExact) {
           container.appendChild(makeCustomItem());
         }
+      }
+
+      function formatResultLine(res) {
+        const parts = ["HTTP " + res.status_code, res.latency_ms + "ms"];
+        if (typeof res.ttft_ms === "number") parts.push("TTFT " + res.ttft_ms + "ms");
+        const previewText = res.ok
+          ? (res.reply || "空回复").replace(/\s+/g, " ").trim()
+          : (res.error || "请求失败").replace(/\s+/g, " ").trim();
+        return parts.join(" · ") + " · " + previewText;
       }
 
       function renderModelSection() {
@@ -1810,6 +2181,7 @@
           return;
         }
 
+        const frag = document.createDocumentFragment();
         for (const model of models) {
           const res = map ? map.get(model) : null;
           const busy = inFlight.has(flightKey(cred.id, model));
@@ -1873,23 +2245,440 @@
           actions.appendChild(testBtn);
 
           row.append(dot, main, actions);
-          listEl.appendChild(row);
+          frag.appendChild(row);
         }
+        listEl.appendChild(frag);
 
         if (modelDropdownOpen) renderModelDropdown();
       }
 
-      async function runModelTest(cred, model) {
+      function multiTargetModel() {
+        if (multiBatchRunning && multiBatchModel) return multiBatchModel;
+        return $("multi-model-input").value.trim();
+      }
+
+      function multiScopeCredentials() {
+        return providerCredentials();
+      }
+
+      function multiSearchCredentials() {
+        const kw = $("multi-cred-search").value.trim().toLowerCase();
+        return multiScopeCredentials().filter((c) => {
+          if (!kw) return true;
+          const hay = [c.display_name, c.provider, c.email, c.account, c.note, c.name, c.id].join(" ").toLowerCase();
+          return hay.includes(kw);
+        });
+      }
+
+      function multiDisplayedCredentials() {
+        const targetModel = multiTargetModel();
+        const base = multiSearchCredentials();
+        if (multiViewFilter === "checked") {
+          return base.filter((c) => checkedCredIds.has(c.id));
+        }
+        if (multiViewFilter === "ok") {
+          return base.filter((c) => {
+            const res = targetModel ? resultsByCred.get(c.id)?.get(targetModel) : null;
+            return !!(res && res.ok);
+          });
+        }
+        if (multiViewFilter === "err") {
+          return base.filter((c) => {
+            const res = targetModel ? resultsByCred.get(c.id)?.get(targetModel) : null;
+            return !!(res && !res.ok);
+          });
+        }
+        return base;
+      }
+
+      function multiCollectModels() {
+        const scope = multiScopeCredentials();
+        const pool = scope.length > 0 ? scope : visibleByDisabled();
+        const counts = new Map();
+        for (const c of pool) {
+          if (!Array.isArray(c.models)) continue;
+          const seenInCred = new Set();
+          for (const m of c.models) {
+            if (!m || seenInCred.has(m)) continue;
+            seenInCred.add(m);
+            counts.set(m, (counts.get(m) || 0) + 1);
+          }
+        }
+        for (const c of pool) {
+          const map = resultsByCred.get(c.id);
+          if (!map) continue;
+          for (const m of map.keys()) {
+            if (!counts.has(m)) counts.set(m, 0);
+          }
+        }
+        const sorted = sortModelsDescending(Array.from(counts.keys()));
+        return sorted.map((m) => ({ model: m, regCount: counts.get(m) || 0 }));
+      }
+
+      function renderMultiModelDropdown() {
+        const selectedModel = multiTargetModel();
+        const rawInput = $("multi-model-input").value.trim();
+        const filterKw = multiModelFiltering ? rawInput.toLowerCase() : "";
+        const allEntries = multiCollectModels();
+        const entries = filterKw
+          ? allEntries.filter((e) => e.model.toLowerCase().includes(filterKw))
+          : allEntries;
+
+        const scope = multiScopeCredentials();
+        const container = $("multi-model-dropdown-list");
+        container.replaceChildren();
+
+        $("multi-model-dropdown-count").textContent = (filterKw ? "匹配 " : "共 ") + entries.length + " 个模型";
+
+        const hasExact = rawInput !== "" && entries.some((e) => e.model.toLowerCase() === rawInput.toLowerCase());
+        const makeCustomRow = () => {
+          const row = document.createElement("div");
+          row.className = "combo-item custom-row";
+          row.setAttribute("role", "option");
+          row.onclick = () => selectMultiModel(rawInput);
+
+          const badge = document.createElement("span");
+          badge.className = "badge plain";
+          badge.textContent = "自定义";
+
+          const main = document.createElement("div");
+          main.className = "combo-item-main";
+          const title = document.createElement("div");
+          title.className = "combo-item-title mono";
+          title.textContent = rawInput;
+          main.appendChild(title);
+
+          row.append(badge, main);
+          return row;
+        };
+
+        if (entries.length === 0) {
+          if (rawInput) {
+            container.appendChild(makeCustomRow());
+          } else {
+            const empty = document.createElement("div");
+            empty.className = "combo-empty";
+            empty.textContent = "暂无已注册模型，可直接输入模型名称测试";
+            container.appendChild(empty);
+          }
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const entry of entries) {
+          const m = entry.model;
+          const isSelected = selectedModel !== "" && m === selectedModel;
+          const row = document.createElement("div");
+          row.className = "combo-item" + (isSelected ? " selected" : "");
+          row.setAttribute("role", "option");
+          row.setAttribute("aria-selected", String(isSelected));
+          row.onclick = () => selectMultiModel(m);
+
+          const main = document.createElement("div");
+          main.className = "combo-item-main";
+
+          const title = document.createElement("div");
+          title.className = "combo-item-title mono";
+          appendHighlightedText(title, m, multiModelFiltering ? rawInput : "");
+          main.appendChild(title);
+
+          let okCnt = 0;
+          let errCnt = 0;
+          for (const c of scope) {
+            const r = resultsByCred.get(c.id)?.get(m);
+            if (!r) continue;
+            if (r.ok) okCnt++;
+            else errCnt++;
+          }
+
+          const sub = document.createElement("div");
+          sub.className = "combo-item-sub";
+          const parts = [];
+          if (entry.regCount > 0) parts.push(entry.regCount + " 个凭证支持");
+          else parts.push("自定义测试记录");
+          if (okCnt > 0) parts.push("通过 " + okCnt);
+          if (errCnt > 0) parts.push("失败 " + errCnt);
+          sub.textContent = parts.join(" · ");
+          main.appendChild(sub);
+
+          row.appendChild(main);
+          if (isSelected) {
+            row.appendChild(createCheckIcon());
+          }
+          frag.appendChild(row);
+        }
+        container.appendChild(frag);
+
+        if (multiModelFiltering && rawInput && !hasExact) {
+          container.appendChild(makeCustomRow());
+        }
+      }
+
+      function selectMultiModel(model) {
+        $("multi-model-input").value = model;
+        multiModelFiltering = false;
+        setMultiModelDropdownOpen(false);
+        $("multi-model-input").blur();
+        renderMultiAll();
+      }
+
+      function renderMultiAll() {
+        const targetModel = multiTargetModel();
+        const rawInput = $("multi-model-input").value;
+        $("multi-model-clear").classList.toggle("hidden", !rawInput || multiBatchRunning);
+        $("multi-model-input").disabled = multiBatchRunning;
+
+        const credKw = $("multi-cred-search").value;
+        $("multi-cred-clear").classList.toggle("hidden", !credKw);
+
+        const scope = multiScopeCredentials();
+        let checkedInScopeCount = 0;
+        let okCount = 0;
+        let errCount = 0;
+        const failedCreds = [];
+
+        for (const c of scope) {
+          if (checkedCredIds.has(c.id)) checkedInScopeCount++;
+          if (targetModel) {
+            const res = resultsByCred.get(c.id)?.get(targetModel);
+            if (res) {
+              if (res.ok) okCount++;
+              else {
+                errCount++;
+                failedCreds.push(c);
+              }
+            }
+          }
+        }
+
+        const runBtn = $("multi-run-btn");
+        if (multiBatchRunning) {
+          runBtn.className = "btn danger";
+          runBtn.disabled = false;
+          runBtn.textContent = "停止";
+        } else {
+          runBtn.className = "btn primary";
+          runBtn.disabled = !targetModel || checkedInScopeCount === 0;
+          runBtn.textContent = "开始测试";
+        }
+
+        $("multi-select-stat").textContent = "已选 " + checkedInScopeCount + " / " + scope.length;
+
+        const displayed = multiDisplayedCredentials();
+        $("multi-select-all-btn").disabled = displayed.length === 0;
+        $("multi-invert-btn").disabled = displayed.length === 0;
+        $("multi-clear-select-btn").disabled = checkedInScopeCount === 0;
+
+        if ((multiViewFilter === "ok" && okCount === 0) || (multiViewFilter === "err" && errCount === 0)) {
+          multiViewFilter = "all";
+        }
+
+        const summaryBar = $("multi-summary-bar");
+        const testedCount = okCount + errCount;
+        const showSummary = scope.length > 0 && (multiBatchRunning || testedCount > 0 || checkedInScopeCount > 0);
+        summaryBar.classList.toggle("hidden", !showSummary);
+
+        if (showSummary) {
+          const pills = $("multi-summary-pills");
+          pills.replaceChildren();
+
+          if (multiBatchRunning) {
+            const prog = document.createElement("span");
+            prog.className = "badge run";
+            prog.textContent = "测试中 " + multiBatchDone + "/" + multiBatchTotal;
+            pills.appendChild(prog);
+          }
+
+          const addFilterPill = (key, label, count, extraClass) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "filter-pill" + (extraClass ? " " + extraClass : "") + (multiViewFilter === key ? " active" : "");
+            btn.textContent = label + " " + count;
+            btn.onclick = () => {
+              multiViewFilter = key;
+              renderMultiAll();
+            };
+            pills.appendChild(btn);
+          };
+
+          addFilterPill("all", "全部", scope.length, "");
+          addFilterPill("checked", "已选", checkedInScopeCount, "");
+          if (okCount > 0) addFilterPill("ok", "通过", okCount, "ok-pill");
+          if (errCount > 0) addFilterPill("err", "失败", errCount, "err-pill");
+
+          $("multi-retry-failed-btn").classList.toggle("hidden", multiBatchRunning || !targetModel || failedCreds.length === 0);
+          $("multi-copy-btn").classList.toggle("hidden", testedCount === 0);
+          $("multi-clear-results-btn").classList.toggle("hidden", multiBatchRunning || testedCount === 0);
+        }
+
+        const listEl = $("multi-cred-list");
+        listEl.replaceChildren();
+
+        if (scope.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "暂无可用凭证";
+          listEl.appendChild(empty);
+          if (multiModelDropdownOpen) renderMultiModelDropdown();
+          return;
+        }
+
+        if (displayed.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          if (multiViewFilter === "checked") {
+            empty.textContent = "暂无已勾选凭证";
+          } else {
+            empty.textContent = "无匹配凭证";
+          }
+          listEl.appendChild(empty);
+          if (multiModelDropdownOpen) renderMultiModelDropdown();
+          return;
+        }
+
+        const credSearchKw = $("multi-cred-search").value.trim();
+        const frag = document.createDocumentFragment();
+        for (const cred of displayed) {
+          const isChecked = checkedCredIds.has(cred.id);
+          const busy = !!(targetModel && inFlight.has(flightKey(cred.id, targetModel)));
+          const queued = !!(targetModel && multiBatchRunning && multiBatchModel === targetModel && multiQueued.has(cred.id));
+          const res = targetModel ? resultsByCred.get(cred.id)?.get(targetModel) : null;
+
+          const row = document.createElement("div");
+          row.className = "multi-cred-item";
+          row.onclick = () => {
+            if (res) {
+              openDetail(cred, targetModel);
+            } else {
+              if (checkedCredIds.has(cred.id)) checkedCredIds.delete(cred.id);
+              else checkedCredIds.add(cred.id);
+              renderMultiAll();
+            }
+          };
+
+          const checkLabel = document.createElement("label");
+          checkLabel.className = "cred-check-hit";
+          checkLabel.onclick = (e) => e.stopPropagation();
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isChecked;
+          cb.setAttribute("aria-label", "勾选 " + cred.display_name);
+          cb.onchange = () => {
+            if (cb.checked) checkedCredIds.add(cred.id);
+            else checkedCredIds.delete(cred.id);
+            renderMultiAll();
+          };
+          checkLabel.appendChild(cb);
+
+          const dot = document.createElement("span");
+          dot.className = "status-dot" + (busy ? " run" : queued ? " warn" : res ? (res.ok ? " ok" : " err") : "");
+
+          const main = document.createElement("div");
+          main.className = "model-main";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "multi-cred-title-row";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "multi-cred-name";
+          appendHighlightedText(nameEl, cred.display_name, credSearchKw);
+          titleRow.appendChild(nameEl);
+
+          if (!selectedProvider) {
+            const pBadge = document.createElement("span");
+            pBadge.className = "badge plain";
+            pBadge.textContent = cred.provider || "unknown";
+            titleRow.appendChild(pBadge);
+          }
+          if (cred.disabled) {
+            const sBadge = document.createElement("span");
+            sBadge.className = "badge err";
+            sBadge.textContent = "已停用";
+            titleRow.appendChild(sBadge);
+          } else if (cred.unavailable) {
+            const sBadge = document.createElement("span");
+            sBadge.className = "badge warn";
+            sBadge.textContent = "冷却中";
+            titleRow.appendChild(sBadge);
+          }
+          main.appendChild(titleRow);
+
+          if (busy) {
+            const sub = document.createElement("div");
+            sub.className = "model-sub";
+            sub.textContent = "正在请求...";
+            main.appendChild(sub);
+          } else if (queued) {
+            const sub = document.createElement("div");
+            sub.className = "model-sub muted";
+            sub.textContent = "等待测试...";
+            main.appendChild(sub);
+          } else if (res) {
+            const sub = document.createElement("div");
+            sub.className = "model-sub " + (res.ok ? "ok" : "err");
+
+            const lat = document.createElement("span");
+            lat.className = "model-latency";
+            const parts = ["HTTP " + res.status_code, res.latency_ms + "ms"];
+            if (typeof res.ttft_ms === "number") parts.push("TTFT " + res.ttft_ms + "ms");
+            lat.textContent = parts.join(" · ");
+
+            const preview = document.createElement("span");
+            preview.className = "model-preview";
+            const previewText = res.ok
+              ? (res.reply || "空回复").replace(/\s+/g, " ").trim()
+              : (res.error || "请求失败").replace(/\s+/g, " ").trim();
+            preview.textContent = previewText;
+
+            sub.append(lat, preview);
+            main.appendChild(sub);
+          } else {
+            const sub = document.createElement("div");
+            sub.className = "model-sub muted";
+            const metaParts = [];
+            if (cred.id && cred.id !== cred.display_name) metaParts.push(cred.id);
+            metaParts.push((Array.isArray(cred.models) ? cred.models.length : 0) + " 模型");
+            const metaText = document.createElement("span");
+            metaText.className = "model-preview";
+            appendHighlightedText(metaText, metaParts.join(" · "), credSearchKw);
+            sub.appendChild(metaText);
+            main.appendChild(sub);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "model-actions";
+
+          const testBtn = document.createElement("button");
+          testBtn.type = "button";
+          testBtn.className = "btn sm" + (!res && targetModel ? " primary" : "");
+          testBtn.disabled = !targetModel || busy;
+          testBtn.textContent = busy ? "测试中" : (res ? "重测" : "测试");
+          testBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (targetModel) runModelTest(cred, targetModel);
+          };
+          actions.appendChild(testBtn);
+
+          row.append(checkLabel, dot, main, actions);
+          frag.appendChild(row);
+        }
+        listEl.appendChild(frag);
+
+        if (multiModelDropdownOpen) renderMultiModelDropdown();
+      }
+
+      async function runModelTest(cred, model, signal, onDoneBeforeRender) {
         const key = flightKey(cred.id, model);
         if (inFlight.has(key)) return null;
         inFlight.add(key);
-        renderModelSection();
+        renderActiveView();
         updateDetailIfActive(cred, model);
 
         const prompt = $("prompt-input").value;
         const stream = $("stream-toggle").checked;
         const maxTokens = parseInt($("max-tokens").value, 10) || 0;
-        let res;
+        let res = null;
+        let aborted = false;
         try {
           res = await apiFetch("POST", "/test", {
             auth_id: cred.id,
@@ -1897,24 +2686,89 @@
             prompt,
             stream,
             max_tokens: maxTokens
-          });
+          }, signal);
         } catch (err) {
-          res = {
-            ok: false,
-            status_code: err.status || 0,
-            latency_ms: 0,
-            auth_id: cred.id,
-            model,
-            stream,
-            error: err.message || String(err)
-          };
+          if (err && err.name === "AbortError") {
+            aborted = true;
+          } else {
+            res = {
+              ok: false,
+              status_code: err.status || 0,
+              latency_ms: 0,
+              auth_id: cred.id,
+              model,
+              stream,
+              error: err.message || String(err)
+            };
+          }
         } finally {
           inFlight.delete(key);
         }
-        credResults(cred.id).set(model, res);
-        renderModelSection();
+        if (!aborted && res) {
+          credResults(cred.id).set(model, res);
+        }
+        if (typeof onDoneBeforeRender === "function") {
+          onDoneBeforeRender();
+        }
+        renderActiveView();
         updateDetailIfActive(cred, model);
         return res;
+      }
+
+      async function runMultiBatch(creds, model) {
+        if (!model || creds.length === 0 || multiBatchRunning) return;
+        setMultiModelDropdownOpen(false);
+        multiBatchRunning = true;
+        multiBatchAbort = false;
+        multiBatchModel = model;
+        multiBatchTotal = creds.length;
+        multiBatchDone = 0;
+        multiQueued.clear();
+        for (const c of creds) multiQueued.add(c.id);
+        renderMultiAll();
+
+        const concurrency = clampConcurrency($("concurrency-input").value);
+        const workerCount = Math.min(concurrency, creds.length);
+        let cursor = 0;
+
+        async function worker() {
+          while (!multiBatchAbort) {
+            const idx = cursor++;
+            if (idx >= creds.length) return;
+            const cred = creds[idx];
+            multiQueued.delete(cred.id);
+            const ac = new AbortController();
+            multiAbortControllers.add(ac);
+            try {
+              await runModelTest(cred, model, ac.signal, () => {
+                multiBatchDone++;
+              });
+            } finally {
+              multiAbortControllers.delete(ac);
+            }
+          }
+        }
+
+        try {
+          await Promise.all(Array.from({ length: workerCount }, () => worker()));
+        } finally {
+          multiBatchRunning = false;
+          multiBatchAbort = false;
+          multiBatchModel = "";
+          multiQueued.clear();
+          multiAbortControllers.clear();
+          renderMultiAll();
+        }
+      }
+
+      function stopMultiBatch() {
+        if (!multiBatchRunning) return;
+        multiBatchAbort = true;
+        multiQueued.clear();
+        for (const ac of multiAbortControllers) {
+          try { ac.abort(); } catch (_) {}
+        }
+        renderMultiAll();
       }
 
       function updateDetailIfActive(cred, model) {
@@ -1927,6 +2781,7 @@
       function openDetail(cred, model) {
         setCredDropdownOpen(false);
         setModelDropdownOpen(false);
+        setMultiModelDropdownOpen(false);
         activeDetail = { cred, model };
         $("d-raw").classList.add("hidden");
         $("d-copy-raw").classList.add("hidden");
@@ -2062,7 +2917,15 @@
 
       $("stream-toggle").onchange = saveParams;
       $("max-tokens").oninput = saveParams;
+      $("concurrency-input").oninput = saveParams;
+      $("concurrency-input").onblur = () => {
+        $("concurrency-input").value = String(clampConcurrency($("concurrency-input").value));
+        saveParams();
+      };
       $("prompt-input").oninput = saveParams;
+
+      $("mode-single-btn").onclick = () => switchMode("single");
+      $("mode-multi-btn").onclick = () => switchMode("multi");
 
       $("cred-search").addEventListener("focus", () => {
         setCredDropdownOpen(true);
@@ -2100,6 +2963,12 @@
       };
 
       $("hide-disabled").onchange = () => {
+        $("multi-hide-disabled").checked = $("hide-disabled").checked;
+        renderAll();
+      };
+
+      $("multi-hide-disabled").onchange = () => {
+        $("hide-disabled").checked = $("multi-hide-disabled").checked;
         renderAll();
       };
 
@@ -2161,12 +3030,146 @@
         renderModelSection();
       };
 
+      $("multi-model-input").addEventListener("focus", () => {
+        if (multiBatchRunning) return;
+        multiModelFiltering = false;
+        setMultiModelDropdownOpen(true);
+      });
+
+      $("multi-model-input").oninput = () => {
+        if (multiBatchRunning) return;
+        multiModelFiltering = true;
+        if (!multiModelDropdownOpen) {
+          setMultiModelDropdownOpen(true);
+        }
+        renderMultiAll();
+      };
+
+      $("multi-model-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const raw = $("multi-model-input").value.trim();
+          if (!raw) return;
+          e.preventDefault();
+          if (multiModelFiltering) {
+            const entries = multiCollectModels().filter((x) => x.model.toLowerCase().includes(raw.toLowerCase()));
+            const exact = entries.find((x) => x.model.toLowerCase() === raw.toLowerCase());
+            const target = exact ? exact.model : (entries.length > 0 ? entries[0].model : raw);
+            selectMultiModel(target);
+          } else {
+            selectMultiModel(raw);
+          }
+        }
+      });
+
+      $("multi-model-clear").onclick = () => {
+        if (multiBatchRunning) return;
+        $("multi-model-input").value = "";
+        multiModelFiltering = false;
+        setMultiModelDropdownOpen(true);
+        $("multi-model-input").focus();
+        renderMultiAll();
+      };
+
+      $("multi-model-dropdown-close").onclick = () => {
+        setMultiModelDropdownOpen(false);
+        $("multi-model-input").blur();
+      };
+
+      $("multi-run-btn").onclick = () => {
+        if (multiBatchRunning) {
+          stopMultiBatch();
+          return;
+        }
+        const model = multiTargetModel();
+        if (!model) return;
+        const targets = multiScopeCredentials().filter((c) => checkedCredIds.has(c.id));
+        runMultiBatch(targets, model);
+      };
+
+      $("multi-cred-search").oninput = () => {
+        renderMultiAll();
+      };
+
+      $("multi-cred-clear").onclick = () => {
+        $("multi-cred-search").value = "";
+        $("multi-cred-search").focus();
+        renderMultiAll();
+      };
+
+      $("multi-select-all-btn").onclick = () => {
+        for (const c of multiDisplayedCredentials()) {
+          checkedCredIds.add(c.id);
+        }
+        renderMultiAll();
+      };
+
+      $("multi-invert-btn").onclick = () => {
+        for (const c of multiDisplayedCredentials()) {
+          if (checkedCredIds.has(c.id)) checkedCredIds.delete(c.id);
+          else checkedCredIds.add(c.id);
+        }
+        renderMultiAll();
+      };
+
+      $("multi-clear-select-btn").onclick = () => {
+        for (const c of multiScopeCredentials()) {
+          checkedCredIds.delete(c.id);
+        }
+        renderMultiAll();
+      };
+
+      $("multi-retry-failed-btn").onclick = () => {
+        const model = multiTargetModel();
+        if (!model || multiBatchRunning) return;
+        const failed = multiScopeCredentials().filter((c) => {
+          const r = resultsByCred.get(c.id)?.get(model);
+          return !!(r && !r.ok);
+        });
+        runMultiBatch(failed, model);
+      };
+
+      $("multi-copy-btn").onclick = () => {
+        const model = multiTargetModel();
+        if (!model) return;
+        const scope = multiScopeCredentials();
+        let ok = 0;
+        let err = 0;
+        const lines = [];
+        for (const c of scope) {
+          const r = resultsByCred.get(c.id)?.get(model);
+          if (!r) continue;
+          if (r.ok) ok++;
+          else err++;
+          const tag = r.ok ? "PASS" : "FAIL";
+          const detail = r.ok
+            ? (r.reply || "空回复").replace(/\s+/g, " ").trim()
+            : (r.error || "请求失败").replace(/\s+/g, " ").trim();
+          const lat = typeof r.ttft_ms === "number" ? r.latency_ms + "ms / TTFT " + r.ttft_ms + "ms" : r.latency_ms + "ms";
+          lines.push("[" + tag + "] " + c.display_name + " (" + c.id + ") | HTTP " + r.status_code + " | " + lat + " | " + detail);
+        }
+        if (lines.length === 0) return;
+        const header = "模型: " + model + " | 通过 " + ok + " / 失败 " + err;
+        copyText([header, ...lines].join("\n"), $("multi-copy-btn"));
+      };
+
+      $("multi-clear-results-btn").onclick = () => {
+        const model = multiTargetModel();
+        if (!model || multiBatchRunning) return;
+        for (const c of multiScopeCredentials()) {
+          resultsByCred.get(c.id)?.delete(model);
+        }
+        renderMultiAll();
+      };
+
       document.addEventListener("pointerdown", (e) => {
         if (credDropdownOpen && !$("cred-combo").contains(e.target)) {
           setCredDropdownOpen(false);
         }
         if (modelDropdownOpen && !$("model-combo").contains(e.target)) {
           setModelDropdownOpen(false);
+        }
+        if (multiModelDropdownOpen && !$("multi-model-combo").contains(e.target)) {
+          setMultiModelDropdownOpen(false);
         }
       });
 
@@ -2184,6 +3187,9 @@
         } else if (modelDropdownOpen) {
           setModelDropdownOpen(false);
           $("model-search").blur();
+        } else if (multiModelDropdownOpen) {
+          setMultiModelDropdownOpen(false);
+          $("multi-model-input").blur();
         }
       });
 

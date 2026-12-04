@@ -257,3 +257,46 @@ func TestExecuteNonStreamDetectsBodyErrorPayload(t *testing.T) {
 		t.Fatalf("unexpected result: %+v", res)
 	}
 }
+
+func TestExecuteStreamDetectsBodyErrorPayload(t *testing.T) {
+	app := NewApp()
+	app.SetHostCaller(func(method string, payload any) (json.RawMessage, error) {
+		switch method {
+		case MethodHostModelExecuteStream:
+			return json.Marshal(HostModelStreamResponse{
+				StatusCode: http.StatusOK,
+				StreamID:   "stream-err",
+			})
+		case MethodHostModelStreamRead:
+			return json.Marshal(HostModelStreamReadResponse{
+				Payload: []byte("data: {\"error\":{\"message\":\"model overloaded\"}}\n\ndata: [DONE]\n\n"),
+				Done:    true,
+			})
+		case MethodHostModelStreamClose:
+			return json.RawMessage(`{}`), nil
+		default:
+			t.Fatalf("unexpected host call %s", method)
+			return nil, nil
+		}
+	})
+
+	reqBody, _ := json.Marshal(testModelRequest{AuthID: "cred-1", Model: "gpt-5.4", Prompt: "hi", Stream: true})
+	reqBytes, _ := json.Marshal(ManagementRequest{
+		Method: http.MethodPost,
+		Path:   managementBase + routeTest,
+		Body:   reqBody,
+	})
+	raw, err := app.HandleMethod(MethodManagementHandle, reqBytes)
+	if err != nil {
+		t.Fatalf("handle error: %v", err)
+	}
+	var env Envelope
+	_ = json.Unmarshal(raw, &env)
+	var mgmtResp ManagementResponse
+	_ = json.Unmarshal(env.Result, &mgmtResp)
+	var res testModelResult
+	_ = json.Unmarshal(mgmtResp.Body, &res)
+	if res.OK || res.Error != "model overloaded" || res.ErrorCode != "upstream_error" {
+		t.Fatalf("unexpected stream error result: %+v", res)
+	}
+}

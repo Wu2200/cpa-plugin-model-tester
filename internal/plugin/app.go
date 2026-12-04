@@ -511,6 +511,7 @@ func executeStreamTest(caller HostCaller, execReq HostModelExecutionRequest) tes
 	var reasoningBuf strings.Builder
 	var respModel string
 	var usage any
+	var sseErr string
 	var lineCarry string
 
 	for {
@@ -546,7 +547,7 @@ func executeStreamTest(caller HostCaller, execReq HostModelExecutionRequest) tes
 					rawBuf.Write(chunk.Payload)
 				}
 			}
-			lineCarry = consumeSSEPayload(lineCarry+string(chunk.Payload), &replyBuf, &reasoningBuf, &respModel, &usage)
+			lineCarry = consumeSSEPayload(lineCarry+string(chunk.Payload), &replyBuf, &reasoningBuf, &respModel, &usage, &sseErr)
 		}
 		if chunk.Error != "" {
 			status := streamResp.StatusCode
@@ -572,7 +573,7 @@ func executeStreamTest(caller HostCaller, execReq HostModelExecutionRequest) tes
 		}
 		if chunk.Done {
 			if strings.TrimSpace(lineCarry) != "" {
-				consumeSSELine(lineCarry, &replyBuf, &reasoningBuf, &respModel, &usage)
+				consumeSSELine(lineCarry, &replyBuf, &reasoningBuf, &respModel, &usage, &sseErr)
 			}
 			break
 		}
@@ -582,8 +583,14 @@ func executeStreamTest(caller HostCaller, execReq HostModelExecutionRequest) tes
 	if status == 0 {
 		status = http.StatusOK
 	}
+	errMsg := ""
+	errCode := ""
+	if replyBuf.Len() == 0 && sseErr != "" {
+		errMsg = sseErr
+		errCode = "upstream_error"
+	}
 	return testModelResult{
-		OK:            status >= 200 && status < 300,
+		OK:            status >= 200 && status < 300 && errMsg == "",
 		StatusCode:    status,
 		LatencyMS:     time.Since(started).Milliseconds(),
 		TTFTMS:        ttftMS,
@@ -594,6 +601,8 @@ func executeStreamTest(caller HostCaller, execReq HostModelExecutionRequest) tes
 		Reply:         replyBuf.String(),
 		Reasoning:     reasoningBuf.String(),
 		Usage:         usage,
+		ErrorCode:     errCode,
+		Error:         errMsg,
 		RawResponse:   truncateText(rawBuf.String(), maxRawResponseBytes),
 	}
 }
@@ -627,6 +636,28 @@ func failureTestResult(authID, model string, stream bool, latency int64, ttftMS 
 	}
 }
 
+func extractBodyError(rawErr any) string {
+	if rawErr == nil {
+		return ""
+	}
+	switch e := rawErr.(type) {
+	case string:
+		return strings.TrimSpace(e)
+	case map[string]any:
+		if msg, ok := e["message"].(string); ok && strings.TrimSpace(msg) != "" {
+			return strings.TrimSpace(msg)
+		}
+		if raw, errMarshal := json.Marshal(e); errMarshal == nil {
+			return string(raw)
+		}
+	default:
+		if raw, errMarshal := json.Marshal(e); errMarshal == nil {
+			return string(raw)
+		}
+	}
+	return ""
+}
+
 func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, usage any, bodyErr string) {
 	var parsed struct {
 		Model   string `json:"model"`
@@ -651,23 +682,7 @@ func parseChatCompletionBody(raw []byte) (reply, reasoning, respModel string, us
 		reasoning = cmp.Or(msg.ReasoningContent, msg.Reasoning)
 		return reply, reasoning, respModel, usage, ""
 	}
-	if parsed.Error != nil {
-		switch e := parsed.Error.(type) {
-		case string:
-			bodyErr = strings.TrimSpace(e)
-		case map[string]any:
-			if msg, ok := e["message"].(string); ok && strings.TrimSpace(msg) != "" {
-				bodyErr = strings.TrimSpace(msg)
-			} else if rawErr, errMarshal := json.Marshal(e); errMarshal == nil {
-				bodyErr = string(rawErr)
-			}
-		default:
-			if rawErr, errMarshal := json.Marshal(e); errMarshal == nil {
-				bodyErr = string(rawErr)
-			}
-		}
-	}
-	return reply, reasoning, respModel, usage, bodyErr
+	return reply, reasoning, respModel, usage, extractBodyError(parsed.Error)
 }
 
 func extractTextContent(v any) string {
@@ -689,15 +704,15 @@ func extractTextContent(v any) string {
 	}
 }
 
-func consumeSSEPayload(chunk string, replyBuf, reasoningBuf *strings.Builder, respModel *string, usage *any) string {
+func consumeSSEPayload(chunk string, replyBuf, reasoningBuf *strings.Builder, respModel *string, usage *any, sseErr *string) string {
 	lines := strings.Split(chunk, "\n")
 	for i := 0; i < len(lines)-1; i++ {
-		consumeSSELine(lines[i], replyBuf, reasoningBuf, respModel, usage)
+		consumeSSELine(lines[i], replyBuf, reasoningBuf, respModel, usage, sseErr)
 	}
 	return lines[len(lines)-1]
 }
 
-func consumeSSELine(line string, replyBuf, reasoningBuf *strings.Builder, respModel *string, usage *any) {
+func consumeSSELine(line string, replyBuf, reasoningBuf *strings.Builder, respModel *string, usage *any, sseErr *string) {
 	trimmed := strings.TrimSpace(line)
 	if !strings.HasPrefix(trimmed, "data:") {
 		return
@@ -709,6 +724,7 @@ func consumeSSELine(line string, replyBuf, reasoningBuf *strings.Builder, respMo
 	var parsed struct {
 		Model   string `json:"model"`
 		Usage   any    `json:"usage"`
+		Error   any    `json:"error"`
 		Choices []struct {
 			Delta struct {
 				Content          any    `json:"content"`
@@ -733,6 +749,12 @@ func consumeSSELine(line string, replyBuf, reasoningBuf *strings.Builder, respMo
 		}
 		if r := cmp.Or(delta.ReasoningContent, delta.Reasoning); r != "" {
 			reasoningBuf.WriteString(r)
+		}
+		return
+	}
+	if *sseErr == "" {
+		if msg := extractBodyError(parsed.Error); msg != "" {
+			*sseErr = msg
 		}
 	}
 }
